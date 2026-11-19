@@ -1,0 +1,2 @@
+.scroll-word{color:var(--ink);transition:none}
+@media(prefers-reduced-motion:reduce){.scroll-word{opacity:1!important}.introduction-notes p,.project-box-stage{translate:none!important;opacity:1!important}}
