@@ -8,7 +8,7 @@ import {valleyAssets, valleyUrl} from '../scripts/valley-assets.mjs';
 const routes=['/','/projects/','/projects/student-advising-portal/','/projects/formproof/','/projects/claimcheck/'];
 test('only the homepage loads the local Anime.js headline enhancement and keeps semantic fallback text',async()=>{
  const home=await readFile('dist/index.html','utf8');
- assert.match(home,/<h1>Curious enough to ask\.<br><span class="marker hero-marker">Ready to build\.<\/span><\/h1>/);
+ assert.match(home,/<h1><span class="hero-opening">Curious enough to ask\.<\/span><br><span class="marker hero-marker">Ready to build\.<\/span><\/h1>/);
  assert.match(home,/<script type="module" src="\/headline-text\.js"><\/script>/);
  for(const route of routes.slice(1)){
   const html=await readFile(path.join('dist',route,'index.html'),'utf8');
@@ -74,6 +74,13 @@ test('homepage reuses the approved painted valley and native landmark access',as
  const landmarks=[...home.matchAll(/class="(?:campus|workshop|library)" data-project-open="([^"]+)" href="([^"]+)"/g)];
  assert.deepEqual(landmarks.map(match=>match[2]),routes.slice(2));
  assert.equal(new Set(landmarks.map(match=>match[1])).size,3);
+ const landmarkNav=home.match(/<nav class="destinations"[^>]*>(.*?)<\/nav>/)?.[1];
+ assert.ok(landmarkNav,'landmark navigation exists');
+ const icons=[...landmarkNav.matchAll(/class="landmark-icon"[^>]*aria-hidden="true"><path d="([^"]+)"/g)];
+ assert.equal(new Set(icons.map(match=>match[1])).size,3);
+ assert.deepEqual([...landmarkNav.matchAll(/class="landmark-copy"><span>([^<]+)<\/span><strong>([^<]+)<\/strong>/g)].map(match=>match.slice(1)),[
+  ['Campus','Student Advising Portal'],['Workshop','FormProof'],['Library','ClaimCheck']
+ ]);
  assert.ok(home.includes(`src="${valleyUrl('backplate.png')}"`));
  assert.equal((home.match(/class="cloud-sprite /g)||[]).length,24);
  for(const file of ['controller.js','motion.js','cloud-renderer.js','style.css',...valleyAssets.map(asset=>asset.file)])assert.ok((await stat('dist/world/animatic/'+file)).isFile());
@@ -125,6 +132,15 @@ test('all built pages share the selectable contact address and email copy contro
   assert.equal((html.match(/id="copy-email"/g)||[]).length,1,route);
   assert.equal((html.match(/id="copy-status"/g)||[]).length,1,route);
  }
+});
+
+test('homepage ends with the signed invitation and one set of contact actions',async()=>{
+ const html=await readFile('dist/index.html','utf8');
+ const contact=html.match(/<\/main>(<footer id="contact"[\s\S]*?<\/footer>)/)?.[1];
+ assert.ok(contact);
+ assert.match(contact,/If you’re hiring an engineer or have a project in mind, I’d like to hear from you\./);
+ assert.match(contact,/Email Dexter[\s\S]*Copy email[\s\S]*Request my CV[\s\S]*GitHub[\s\S]*LinkedIn/);
+ assert.doesNotMatch(html,/<footer class="footer"/);
 });
 
 test('case studies use semantic summaries and keep the evidence sections',async()=>{

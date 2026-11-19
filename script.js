@@ -9,7 +9,7 @@
  const copy=document.querySelector('#copy-email'),status=document.querySelector('#copy-status');
  copy?.addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(copy.dataset.email);status.textContent='Email copied. Say hello when you’re ready.';}
-  catch{status.textContent=`Copy unavailable. Select the email address above, or email ${copy.dataset.email}.`;}
+  catch{status.textContent=`Copy unavailable. Email me at ${copy.dataset.email}.`;}
  });
  const filters=document.querySelectorAll('[data-filter]');
  if(filters.length){

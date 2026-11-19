@@ -9,8 +9,8 @@ test('empty gallery shows six honest noninteractive placeholders; incomplete rec
     const html = renderPhotoWall(input);
     assert.equal((html.match(/class="photo-wall-placeholder"/g) || []).length, 6);
     assert.doesNotMatch(html, /<a |<dialog|<img/);
-    assert.match(html, /Photos from my journey, coming soon\./);
-    assert.equal((html.match(/<figcaption>Photo coming soon<\/figcaption>/g) || []).length, 6);
+    assert.match(html, /Six photographs from my journey will hang here\./);
+    assert.equal((html.match(/class="photo-wall-wire"/g) || []).length, 2);
   }
   for (const input of [null, photos.slice(0, 5), [...photos, photos[0]], photos.map((p, i) => i ? p : { ...p, caption: '' })]) assert.equal(renderPhotoWall(input), '');
 });

@@ -50,7 +50,9 @@ test('unsupported, reduced, paused and keyboard activation switch immediately',a
  }
 });
 test('rapid clicks during preparation run only one reveal',async()=>{
- const f=fixture();await Promise.all([f.click({detail:1}),f.click({detail:1}),f.click({detail:1})]);
+ const f=fixture(),first=f.click({detail:1});
+ assert.deepEqual(f.events,['portfolio:themeprepare']);
+ await Promise.all([first,f.click({detail:1}),f.click({detail:1})]);
  assert.deepEqual(f.commits,['night']);assert.equal(f.transitions,1);
 });
 test('clicks during an active snapshot cannot restart it and cleanup unlocks the next toggle',async()=>{

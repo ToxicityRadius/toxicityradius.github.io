@@ -12,13 +12,13 @@ function fixture({phase = 'waiting', phone = false, reduced = false, paused = fa
   addEventListener(type, callback) { listeners.set(`${name}:${type}`, callback); },
   removeEventListener(type) { listeners.delete(`${name}:${type}`); },
  });
- const original = 'Curious enough to ask.<br><span class="marker hero-marker">Ready to build.</span>'; 
+ const original = 'Curious enough to ask.';
  const heading = {innerHTML: original};
  const stage = {dataset: {textPhase: phase}};
  const shell = {dataset: {motionPaused: String(paused)}};
  const media = {phone: {...target('phone'), matches: phone}, reduced: {...target('reduced'), matches: reduced}};
  const document = {...target('document'), hidden,
-  querySelector(selector) { return {'.intro h1': heading, '.stage': stage, '.connected-home': shell}[selector]; },
+  querySelector(selector) { return {'.intro .hero-opening': heading, '.stage': stage, '.connected-home': shell}[selector]; },
  };
  const window = {...target('window'), matchMedia(query) { return query.includes('max-width') ? media.phone : media.reduced; }};
  const notify = element => observers.filter(observer => observer.element === element).forEach(observer => observer.callback());
@@ -34,7 +34,7 @@ function fixture({phase = 'waiting', phone = false, reduced = false, paused = fa
   splitText(element, options) {
    element.innerHTML = '<span aria-hidden="true">split words</span><span>accessible clone</span>';
    if (failure === 'split') throw Error('split failed');
-   const split = {options, words: [1, 2, 3, 4, 5, 6, 7], reverted: 0,
+   const split = {options, words: [1, 2, 3, 4], reverted: 0,
     revert() { this.reverted++; element.innerHTML = original; },
    };
    splits.push(split); return split;
@@ -58,15 +58,15 @@ function fixture({phase = 'waiting', phone = false, reduced = false, paused = fa
  };
 }
 
-test('fresh desktop reveals words once and restores semantic heading including br', () => {
+test('fresh desktop reveals only the opening words once and restores their original spacing', () => {
  const f = fixture();
  assert.equal(f.splits.length, 0);
  f.phase('reveal'); f.phase('reveal');
  assert.equal(f.animations.length, 1);
  assert.equal(JSON.stringify(f.splits[0].options), JSON.stringify({words: true, lines: false, chars: false, accessible: true}));
  const animation = f.animations[0];
- assert.equal(animation.options.duration, 500);
- assert.equal(animation.options.delay, 45);
+ assert.equal(animation.options.duration, 280);
+ assert.equal(animation.options.delay, 30);
  assert.equal(JSON.stringify(animation.options.translateY), JSON.stringify(['.6em', '0em']));
  assert.equal(animation.words, f.splits[0].words);
  animation.options.onComplete();
@@ -124,16 +124,10 @@ test('navigation keys settle parent opacity without preventing native keys or ed
  assert.equal(f.heading.innerHTML, f.original);
 });
 
-test('keyboard replay settles and blocks the replay handler; pointer replay remains available', () => {
+test('Space on the replay control passes through to native button activation', () => {
  const f = fixture();
- let stopped = 0;
- const click = detail => ({detail, target: {closest: () => true}, stopImmediatePropagation() { stopped++; }});
- f.emit('document', 'click', click(1));
+ f.emit('document', 'keydown', {key: ' ', target: {closest: selector => selector === '#intro-control'}});
  assert.equal(f.finishes, 0);
- f.emit('document', 'click', click(0));
- assert.equal(f.finishes, 1);
- assert.equal(stopped, 1);
- assert.equal(f.animations.length, 0);
 });
 
 test('split or animation failures restore original markup and settle the entrance', () => {

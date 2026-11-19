@@ -642,3 +642,39 @@ Changed the journey loading/fallback message from fixed pale blue to the existin
 R-BUILD Passed: production build and all 177 Node tests via `npm run verify` after the fixes; `git diff --check` passed. Command results are retained in the chat; no separate build or axe report file was saved. R-VISUAL partial: homepage horizontal-overflow checks passed at 320, 390, 768 and 1440px viewport widths before the two contrast edits. Desktop day entrance and 390x700 contact screenshots were inspected. Post-fix narrow contact check also reported no horizontal overflow. Journey enhancement initialized at the narrow viewport; its screenshot was recaptured after lazy layout settled, but that final capture was not visually inspected. Evidence: `output/playwright/continuation-desktop.png`, `continuation-phone.png`, `continuation-journey-phone.png` and `continuation-contact-phone.png`. The full-page phone image was captured before all lazy sections settled and is not evidence of complete image loading.
 
 R-ACCESS partial: a live Playwright reduced-motion preference change at the narrow contact state retained opacity 1 and zero translation. A skip-link activation changed the hash to `#main`, but focus remained on the body; complete keyboard order and skip-link continuation were not established. Real phone, screen reader, actual 200% browser zoom, full manual contrast review, cross-browser/device coverage and performance measurements remain Not run in this session. T-4 remains Active. No publication, push or merge was performed.
+
+## 18 November 2026 — Two-second painted-valley entrance
+
+Local candidate based on b0f5d30. The production build and all 179 Node tests passed with npm run verify. The side-by-side recording compares the baseline and updated homepage at the same 1280×800 desktop viewport. During Replay, the heading held its 122.8125px height across the sampled frames, including the partial paint reveal.
+
+Desktop Chromium exercised day/night, pointer and keyboard Replay (Enter and Space), Skip, Tab, wheel, shared Pause, live reduced motion, theme switching, first/repeat visits, slow/failed artwork and all three landmark previews. Skip to content now focuses main and the next Tab reaches the scene-motion button. The no-JavaScript page exposed the heading and three native links. Short phone viewport checks ran at 320×568 and 390×700. Native 200% browser zoom returned a 711px viewport and document width.
+
+The local review package includes entrance-before-after.mp4 and entrance-cold-load.json.gz beside the checkout. One unthrottled, cache-disabled desktop Chromium capture recorded LCP 520ms, CLS 0.00337, one 87ms main-thread long task and a maximum 117ms interval between sampled entrance frames. The latter indicates a hitch during capture. Real iPhone Safari and device performance remain open. Publication awaits local review.
+
+## 18 November 2026 — Portfolio polish after the painted entrance
+
+Candidate based on b0f5d30 with the local painted entrance and portfolio-polish changes. The production build and all 180 Node tests passed with npm run verify.
+
+Chromium checked the three landmark links in both themes at widths of 320, 390, 999, 1001 and 1440px, including a 1100px-tall desktop and actual 200% browser zoom. The icons and arrow sit in separate columns, the project links opened their previews, and the keyboard outline stayed visible. During the entrance, the links became interactive together. See landmark-buttons.png in the local review folder.
+
+The paused journey could stay on a chapter when browser scroll rounding stopped just short of a static camera cut. The cut now accepts a scroll sample within one CSS pixel. Chromium exercised both directions through the entry and exit in both themes, along with the paused boundary cases, emulated phone chapter controls and reduced-motion chapter controls. See journey-transitions.mp4 for matched day and night captures.
+
+The moving FormProof card could snap away from the pointer between press and release. The reveal now settles on click, while visible keyboard focus still settles it immediately. Escape could also return focus to the card and then jump the page to the hero. Preview history now records the opener's scroll before moving to the hero. Chromium reproduced both baseline failures and confirmed candidate pointer activation, pointer close, keyboard Enter and Escape, reopen, and browser Back, with focus and the original scroll position restored. See project-transitions.mp4 for the matched comparison.
+
+Local review is the finish line for this pass. Real-device performance, physical iPhone Safari, screen-reader checks and visitor testing remain release work.
+
+## 18 November 2026 — Painted workbench prototype
+
+The production build and 181 Node tests passed. Desktop Chromium checked the project files in daylight and lamplight, including clicks near the edge during the paper rise. Escape and browser Back restored the opener and scroll. The keyboard, shared Pause, reduced-motion, and phone paths were exercised. The native project routes, archive category history, toolbox preview and focus return, and copy-email action were checked. Email and CV actions were checked by destination without sending messages.
+
+The 1440×920 opening view includes the valley window, desk and all three file titles. At 320px, 390px and true 200% Chrome zoom (711 CSS pixels), the cards fit horizontally in one column with a solid keyboard outline. No workshop art was requested on initial load. Approaching the workbench requested one theme image, and blocking it left the heading and project links available. The fixed navigation can cover part of a file at the viewport bottom while scrolling.
+
+The workbench-day, workbench-night, and workbench-phone screenshots and the workbench-walkthrough recording are the review package. Physical phone performance, real iPhone Safari, screen-reader behavior and visitor understanding are still open. The later stations await this design review.
+
+## 18 November 2026 — Map return, workbench and footer study
+
+The local production build and all 184 tests passed with `npm run verify`. Chromium exercised a mid-chapter reversal, earlier chapter text, resuming forward travel, returning from below the workbench and explicit chapter selection in day and night. A focused regression test covers stable overview framing through both ends of the route.
+
+The workbench was checked in both themes at 320, 390 and 1440 CSS pixels, plus actual 200% Chrome zoom. Its files stacked on phones and retained visible keyboard focus. Opening FormProof during the rise, closing with Escape, reopening and using browser Back returned focus and scroll position to the file. The archive, three native project destinations, shelf controls, copy-email action, mail and CV destinations, failed room artwork, shared Pause and live reduced motion were checked.
+
+The signed footer is a separate local study. The study was checked in both themes at desktop and phone sizes, including keyboard order and copying the address. Extending the room through the lower sections awaits visual approval. Physical-phone performance, iPhone Safari, screen-reader behavior and visitor impressions remain open.

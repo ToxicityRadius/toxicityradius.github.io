@@ -1,7 +1,6 @@
 # Automatic valley entrance review
 
-This review route implements the approved 4.5-second entrance. It does not replace
-the homepage or change production routing.
+This study shares the two-second entrance controller with the homepage. The painted headline belongs to the homepage.
 
 ## Reviewing
 
@@ -24,16 +23,14 @@ remove the loading screen and leave static project access.
 
 | Seconds | Beat |
 | --- | --- |
-| 0–0.25 | Opening cloud hold |
-| 0.25–1.7 | Staggered outward cloud parting |
-| 0.8–3.9 | Camera approach to the existing arrival framing |
-| 1.0–1.3 | Name/role fade in |
-| 1.3–2.7 | Fully visible name/role hold |
-| 2.7–3.1 | Name/role fade out |
-| 3.9–4.3 | Project-label fade in |
-| 4.5 | Fully settled; destination interactions enabled |
+| 0–0.65 | Clouds part as the camera begins its approach |
+| 0.35 | Homepage opening line rises |
+| 0.8–1.2 | Painted headline reveals |
+| 1.2–1.45 | Supporting identity fades in |
+| 1.45–1.75 | Landmark labels fade in and become interactive together |
+| 1.75–2 | Scroll cue appears as the camera settles |
 
-All motion comes from normalized `frameAt(progress)` and `DURATION_MS=4500`.
+The entrance clock uses `frameAt(progress)` and `DURATION_MS=2000`.
 The existing canvas continues to draw 24 cloud instances at their 0.85 individual
 scale. Its backing buffer is reassigned only when its pixel dimensions change.
 No new art, dependencies, project URLs, or ambient loops were added.

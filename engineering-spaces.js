@@ -1,9 +1,9 @@
-// Native details keep the toolbox and pinned notes usable without JavaScript.
+// Native details keep the tool shelves usable without JavaScript.
 // This enhancement gives their summaries explicit action labels in every state.
 (() => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const paused = () => document.querySelector('.experience-shell')?.dataset.motionPaused === 'true';
-  document.querySelectorAll('.engineering-drawer, .engineering-note').forEach(details => {
+  document.querySelectorAll('.engineering-drawer').forEach(details => {
     const summary = details.querySelector('summary');
     if (!summary) return;
     const label = summary.innerText.replace(/\+/g, '').trim().replace(/\s+/g, ' ');

@@ -28,8 +28,15 @@ function render(value){
  progress=clamp(value);
  const frame=frameAt(progress),still=staticView(),reachable=still||progress===1;
  if(stage.dataset)stage.dataset.entrance=reachable?'arrived':!assetsReady?'loading':'intro';
- const textPhase=reachable?'settled':progress*DURATION_MS>=1000?'reveal':'waiting';
+ const textPhase=reachable?'settled':frame.intro?'reveal':'waiting';
  if(stage.dataset&&stage.dataset.textPhase!==textPhase)stage.dataset.textPhase=textPhase;
+ if(reachable){
+  stage.style.removeProperty('--entrance-paint');
+  stage.style.removeProperty('--entrance-identity');
+ }else{
+  stage.style.setProperty('--entrance-paint',String(frame.paint));
+  stage.style.setProperty('--entrance-identity',String(frame.identity));
+ }
  world.style.transform=still?'none':`translate(${frame.x}%,${frame.y}%) scale(${frame.scale})`;
  destinations.style.transform=world.style.transform;
  foreground.style.transform=still?'none':`translate(${frame.foregroundX}%,${frame.foregroundY}%) scale(${frame.foregroundScale})`;
@@ -39,14 +46,17 @@ function render(value){
  destinations.style.visibility=reachable||frame.destinations>0?'visible':'hidden';
  const destinationsReady=reachable||frame.destinations===1;
  destinations.style.pointerEvents=destinationsReady?'auto':'none';destinations.inert=!destinationsReady;
- cue.style.opacity=!still&&progress===1?'1':'0';
+ cue.style.opacity=still?'0':String(frame.cue);
  slider.value=String(Math.round(progress*100));
  phase.value=assetFailed?'Artwork unavailable — static overview':still?'Static overview':frame.phase;
  controls();
 }
 function pause(){playing=false;cancelAnimationFrame(request);last=null;controls();}
 function finish(){pause();render(1);stage.classList.remove('is-loading');}
-export function finishEntrance(){allowAutoplay=false;finish();}
+export function finishEntrance(){
+ if(allowAutoplay&&!seen)remember();
+ allowAutoplay=false;finish();
+}
 function tick(time){
  if(!playing||document.hidden)return;
  if(last!==null)progress=clamp(progress+(time-last)/DURATION_MS);
@@ -63,11 +73,12 @@ function begin(replay=false){
 control.addEventListener('click',()=>{if(progress<1)finishEntrance();else begin(true);});
 play.addEventListener('click',()=>{if(playing)pause();else begin();});
 slider.addEventListener('input',()=>{if(!assetsReady||staticView())return;pause();render(Number(slider.value)/100);});
-function interrupt(){allowAutoplay=false;if(progress<1)finish();}
+function interrupt(){if(progress<1)finishEntrance();}
 addEventListener('wheel',interrupt,{passive:true});
 addEventListener('touchmove',interrupt,{passive:true});
 addEventListener('scroll',interrupt,{passive:true});
 addEventListener('keydown',event=>{
+ if(event.key==='Tab'){interrupt();return;}
  if(event.target.closest('input,textarea,select,button,a,[contenteditable="true"]'))return;
  if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key))interrupt();
 });
@@ -76,7 +87,7 @@ document.addEventListener('visibilitychange',()=>{
  cancelAnimationFrame(request);last=null;
  if(!document.hidden&&playing)request=requestAnimationFrame(tick);
 });
-function preference(){allowAutoplay=false;if(imagesDecoded)cloudRenderer.resize();finish();}
+function preference(){if(imagesDecoded)cloudRenderer.resize();finishEntrance();}
 reduced.addEventListener('change',preference);phone.addEventListener('change',preference);
 render(seen||staticView()?1:0);
 

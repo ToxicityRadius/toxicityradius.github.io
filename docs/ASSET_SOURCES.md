@@ -78,3 +78,7 @@ Preview rollback, 29 October 2026: continuous-town assets are no longer used or 
 
 
 Outer-backdrop clarification, 29 October 2026: preview-surround.svg is no longer referenced or shipped. Only the existing central story-map assets are used.
+
+## Painted workshop interior — 18 November 2026
+
+The two 1536×1024 illustrations in images/workbench were generated for this portfolio. The daytime scene depicts a fictional valley through an open timber window. The night illustration uses the daytime image as its reference to preserve the architecture and change the lighting. The portfolio serves WebP versions. The heading, links, project screenshots and contribution labels are rendered separately as HTML.

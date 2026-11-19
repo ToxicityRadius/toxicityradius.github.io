@@ -48,17 +48,17 @@ function showProject(slug,{trigger=null,keyboard=false,direct=false,record=true}
  projects.forEach(project=>{project.hidden=project!==article;});
  dialog.setAttribute('aria-labelledby',article.querySelector('h2').id);
  panel.dataset.side=slug==='student-advising-portal'?'right':'left';panel.scrollTop=0;
- if(!wasOpen){
-  window.scrollTo({top:shell.querySelector('#home').offsetTop,behavior:'instant'});
-  dialog.showModal();
- }
- shell.dataset.previewOpen='true';setScene();changeMotion();
  if(record){
   const url=new URL(location.href);url.hash=`project-${slug}`;
   if(!wasOpen){history.pushState({...history.state,portfolioPreview:true},'',url);pushed=true;}
   else history.replaceState({...history.state,portfolioPreview:true},'',url);
  }
  else pushed=history.state?.portfolioPreview===true;
+ if(!wasOpen){
+  window.scrollTo({top:shell.querySelector('#home').offsetTop,behavior:'instant'});
+  dialog.showModal();
+ }
+ shell.dataset.previewOpen='true';setScene();changeMotion();
  article.querySelector('h2').focus({preventScroll:true});
  const immediate=keyboard||direct||shell.dataset.motionPaused==='true';
  const still=instant(keyboard)||direct;

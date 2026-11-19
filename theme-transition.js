@@ -32,8 +32,8 @@ export function createThemeReveal({doc = document, win = window, button, applyTh
   button.disabled = true;
   let transition;
   try {
-   await prepare(target);
    doc.dispatchEvent(new win.Event('portfolio:themeprepare'));
+   await prepare(target);
    const {x, y, radius} = revealGeometry(button.getBoundingClientRect(), win.innerWidth, win.innerHeight);
    root.style.setProperty('--theme-reveal-x', `${x}px`);
    root.style.setProperty('--theme-reveal-y', `${y}px`);

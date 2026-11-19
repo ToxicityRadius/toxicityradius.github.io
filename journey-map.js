@@ -12,6 +12,7 @@ export function initJourney({doc=document,win=window,loadMap=createGeography}={}
  let map=null,loading=false,failed=false,disposed=false,active=0,progress=0,raf=0,lastCamera='',touch=null,cardMotion=null;
  const paused=()=>shell?.dataset.motionPaused==='true';
  const scrollMode=()=>wide.matches&&!reduced.matches;
+ let completed=false;
  const blocked=()=>doc.hidden||shell?.dataset.previewOpen==='true';
  function settleCard(){cardMotion?.cancel();cardMotion=null;}
  function fallback(){
@@ -44,22 +45,41 @@ export function initJourney({doc=document,win=window,loadMap=createGeography}={}
   map.progress?.(progress,{animate:animate&&!reduced.matches&&!paused(),still:reduced.matches||paused()||direct});
  }
  function update(){
-  raf=0;if(!map||failed)return;
+  raf=0;if(!map||failed||blocked())return;
   if(scrollMode()){
    const rect=section.getBoundingClientRect();
-   if(rect.top>win.innerHeight||rect.top+section.offsetHeight<0)return;
+   if(rect.top>=win.innerHeight)return;
    const travel=Math.max(1,section.offsetHeight-stage.offsetHeight);
-   paint(-rect.top/travel);
+   const value=-rect.top/travel;
+   // The full valley is visible before the last bit of forward scroll finishes.
+   const leavingOverview=progress>=stops.at(-1).at-.5/travel&&value<progress;
+   if(-rect.top>=travel-.5||leavingOverview)completed=true;
+   if(completed){
+    if(section.dataset.journeyReturned===undefined){
+     // Anchor the visible stage, including when it is still pinned above the workbench.
+     const before=stage.getBoundingClientRect().top;
+     section.dataset.journeyReturned='';
+     const after=stage.getBoundingClientRect().top;
+     if(after!==before)win.scrollTo({top:win.scrollY+after-before,behavior:'instant'});
+     doc.dispatchEvent?.(new Event('portfolio:journeycompact'));
+    }
+    paint(1,{direct:true});return;
+   }
+   // Fractional section offsets and rounded scroll positions can miss a quiet camera cut.
+   const cut=paused()&&[stops[0].at,1].find(point=>point>=value&&(point-value)*travel<1);
+   paint(cut||value);
   }else paint(progress);
  }
  function schedule(){if(!raf&&!disposed)raf=win.requestAnimationFrame(update);}
  function configure(){
   if(!map)return;
+  if(!scrollMode()){completed=false;delete section.dataset.journeyReturned;}
   section.dataset.journeyEnhanced='';section.dataset.journeyMode=scrollMode()?'scroll':'chapters';
   map.resize();lastCamera='';schedule();win.ScrollTrigger?.refresh();
  }
  function select(index,{record=false,animate=false,align=false}={}){
   if(failed||!map)return;
+  completed=false;delete section.dataset.journeyReturned;
   index=clamp(index,0,4);const value=stops[index].at;
   if(record)win.history.replaceState(win.history.state,'',`#journey-chapter-${index}`);
   if(scrollMode()){

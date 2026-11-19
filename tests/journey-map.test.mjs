@@ -46,6 +46,10 @@ function fixture({mobile=false,reduced=false,fail=false}={}){
  return {section,stage,chapter,choice,previous,next,startLink,shell,doc,win,moves,themes,medias,dispose,listeners,progressUpdates,cardMotions,
   async start(){observer([{isIntersecting:true}]);await Promise.resolve();await Promise.resolve();},
   tick(){const entries=[...frames.values()];frames.clear();entries.forEach(fn=>fn());},
+  scrollAt(value){
+   section.getBoundingClientRect=()=>({top:-value*(section.offsetHeight-stage.offsetHeight)});
+   listeners.scroll();this.tick();
+  },
   click(i,extra={}){choice[i].listeners.click({button:0,detail:1,preventDefault(){},...extra});},
  };
 }
@@ -210,12 +214,52 @@ test('after the fifth chapter the camera returns to the same compact preview',()
  for(const options of [{mobile:true},{still:true}])assert.deepEqual(cameraAt(1,options),cameraAt(0,options));
 });
 
-test('end preview hides chapter controls and reverse scroll restores chapter five',async()=>{
+test('the final frame compacts immediately, before the workbench scrolls into view',async()=>{
  const f=fixture();await f.start();f.tick();
  f.section.getBoundingClientRect=()=>({top:-3600,width:1440,height:900});f.listeners.scroll();f.tick();
  assert.equal(f.section.dataset.journeyIntro,'');assert.equal(f.section.dataset.journeyCover,'');
  f.section.getBoundingClientRect=()=>({top:-3384,width:1440,height:900});f.listeners.scroll();f.tick();
- assert.equal(f.section.dataset.journeyIntro,undefined);assert.equal(f.chapter[4].hidden,false);f.dispose();
+ assert.equal(f.section.dataset.journeyReturned,'');assert.equal(f.section.dataset.journeyCover,'');f.dispose();
+});
+
+test('camera and traveled route follow scroll before the visitor leaves the map',async()=>{
+ const f=fixture();await f.start();f.tick();
+ for(const value of [.36,.56,.48,.32,.48,.9,.74,.36]){
+  f.scrollAt(value);
+  assert.deepEqual(f.moves.at(-1)[0],cameraAt(value));
+  assert.equal(f.progressUpdates.at(-1)[0],value);
+ }
+ f.dispose();
+});
+
+test('reversing from the visible final overview immediately releases the long scroll section',async()=>{
+ const f=fixture();await f.start();f.tick();
+ f.scrollAt(.95);assert.equal(f.section.dataset.journeyReturned,undefined);
+ f.scrollAt(.949);assert.equal(f.section.dataset.journeyReturned,'');
+ assert.deepEqual(f.moves.at(-1)[0],cameraAt(1));f.dispose();
+});
+
+test('returning from the workbench holds the full overview until explicitly restarted',async()=>{
+ const f=fixture();await f.start();f.tick();
+ for(const value of [.53,1.03,.74,.48,2,.36,.05]){
+  f.scrollAt(value);
+  if(value===.53)continue;
+  assert.deepEqual(f.moves.at(-1)[0],cameraAt(1));
+  assert.equal(f.progressUpdates.at(-1)[0],1);
+  assert.equal(f.section.dataset.journeyCover,'');
+ }
+ assert.equal(f.section.dataset.journeyReturned,'');
+ f.click(1);assert.equal(f.section.dataset.journeyReturned,undefined);
+ assert.deepEqual(f.moves.at(-1)[0],cameraAt(stops[1].at));f.dispose();
+});
+
+test('paused scroll reaches both static camera cuts with fractional section offsets',async()=>{
+ const f=fixture();f.shell.dataset.motionPaused='true';await f.start();f.tick();
+ const at=top=>{f.section.getBoundingClientRect=()=>({top});f.listeners.scroll();f.tick();};
+ at(-647.75);assert.equal(f.section.dataset.journeyIntro,undefined);
+ at(-3599.75);assert.equal(f.section.dataset.journeyCover,'');
+ at(-3598);assert.equal(f.section.dataset.journeyReturned,'');assert.equal(f.section.dataset.journeyCover,'');
+ at(-646);assert.equal(f.section.dataset.journeyCover,'');f.dispose();
 });
 
 test('overview labels explain all five fictional stops without adding real locations',async()=>{
@@ -224,7 +268,7 @@ test('overview labels explain all five fictional stops without adding real locat
  for(const label of ['First questions','Learning together','Taking the lead','Building with people','What comes next'])assert.ok(source.includes(label));
  assert.match(source,/svg.dataset.overview=String\(intro>\.8\|\|reveal>\.95\)/);
  const html=await readFile('dist/index.html','utf8');
- assert.equal((html.match(/class="paper-seam(?: [^"]*)?" aria-hidden="true"/g)||[]).length,3);
+ assert.equal((html.match(/class="paper-seam(?: [^"]*)?" aria-hidden="true"/g)||[]).length,2);
  assert.ok(html.indexOf('paper-seam')<html.indexOf('class="world-introduction"'));
  assert.ok(html.indexOf('paper-seam-surface')<html.indexOf('id="work"'));
  const css=await readFile('connected-home.css','utf8');assert.match(css,/\.paper-seam\{height:0;[^}]*pointer-events:none/);

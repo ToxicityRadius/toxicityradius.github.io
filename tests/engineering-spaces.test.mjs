@@ -8,7 +8,6 @@ import { projects, evidence } from '../scripts/portfolio-content.mjs';
 const html = renderEngineeringSpaces(projects, evidence, '→');
 const details = [...html.matchAll(/<details class="([^"]+)">([\s\S]*?)<\/details>/g)];
 const drawers = details.filter(([, name]) => name === 'engineering-drawer');
-const notes = details.filter(([, name]) => name === 'engineering-note');
 const source = await readFile(new URL('../engineering-spaces.js', import.meta.url), 'utf8');
 
 function disclosure({ reduced = false, paused = false } = {}) {
@@ -98,25 +97,22 @@ test('personal desk preserves verified roles and separates past and present date
 });
 
 test('desk uses only the existing portrait photograph', async () => {
-  const desk = html.slice(html.indexOf('<div class="engineering-desk">'));
+  const desk = html.slice(html.indexOf('<div class="engineering-desk">'), html.indexOf('<section class="photo-wall"'));
   const imageSources = [...desk.matchAll(/<img[^>]+src="([^"]+)"/g)].map(([, src]) => src);
   assert.deepEqual(imageSources, ['/images/about-portrait.jpg']);
   await access(new URL('../images/about-portrait.jpg', import.meta.url));
   assert.doesNotMatch(desk, /<svg|background-image|draggable=/);
 });
 
-test('drawers and project notes retain native disclosure and navigation without JavaScript', () => {
-  assert.equal(details.length, 6);
-  assert.equal(notes.length, projects.length);
+test('shelves retain native disclosure and navigation without JavaScript', () => {
+  assert.equal(details.length, 3);
   for (const [, , content] of details) {
     assert.match(content, /^<summary>[\s\S]+<\/summary>/);
     assert.match(content, /href="\/projects\/[^/]+\/" data-project-open="[^"]+"/);
     assert.doesNotMatch(content, /\shidden(?:\s|=|>)|\sinert(?:\s|=|>)|tabindex="-1"|onclick=/);
   }
-  for (const [index, project] of projects.entries()) {
-    assert.ok(notes[index][2].includes(project.decisions[0][0]));
-    assert.ok(notes[index][2].includes(project.decisions[0][1]));
-  }
+  assert.ok(html.indexOf('engineering-desk-portrait') < html.indexOf('Built with people.'));
+  assert.ok(html.indexOf('Built with people.') < html.indexOf('id="photo-wall"'));
   assert.equal((html.match(/id="toolbox"/g) || []).length, 1);
   assert.equal((html.match(/id="about"/g) || []).length, 1);
 });

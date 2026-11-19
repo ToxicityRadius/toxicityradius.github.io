@@ -11,6 +11,7 @@ export const evidence = {
     heading: 'Make the complicated easier to navigate.',
     detail: 'Curriculum rules, academic records, and changing study plans meet in one connected workflow. I am a co-creator and major contributor to the platform.',
     category: 'Academic workflows',
+    fileContribution: 'I helped bring curriculum rules, academic records, and study plans into one advising workflow.',
   },
   formproof: {
     file: 'formproof-report.webp', width: 1280, height: 720,
@@ -19,6 +20,7 @@ export const evidence = {
     heading: 'A repair should leave a trail.',
     detail: 'I created FormProof to connect an accessibility finding to a proposed source repair, human approval, and before-and-after checks. The evidence stays close to the change.',
     category: 'Developer tooling',
+    fileContribution: 'I built a CLI that links a browser finding to a proposed repair and checks what changed.',
   },
   claimcheck: {
     file: 'claimcheck-sample.jpg', width: 1265, height: 712,
@@ -27,6 +29,7 @@ export const evidence = {
     heading: 'Keep the source in the conversation.',
     detail: 'I created ClaimCheck to bring source extraction, passage retrieval, and human review into one workspace. It helps examine what supplied sources support, without treating a model judgment as the final word.',
     category: 'AI-assisted research',
+    fileContribution: 'I built the workspace for extracting source text, finding relevant passages, and reviewing a claim.',
   },
 };
 

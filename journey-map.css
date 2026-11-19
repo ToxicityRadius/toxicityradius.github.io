@@ -33,6 +33,7 @@
 #journey[data-journey-enhanced] .journey-footer{position:absolute;bottom:85px;left:4vw;right:4vw;margin:0}
 #journey[data-journey-enhanced] .journey-loading{display:none}
 #journey[data-journey-mode=scroll]{height:500svh}#journey[data-journey-mode=scroll] .journey-stage{position:sticky;top:0}
+#journey[data-journey-mode=scroll][data-journey-returned]{height:auto}
 #journey[data-map-ready] .journey-map-fallback{display:none}
 
 @media(max-width:1100px),(pointer:coarse){
