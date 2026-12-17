@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08080a">
+  <title>Coin-Scan | Dexter Soriano</title>
+  <meta name="description" content="Coin-Scan counts all new Philippine coin denominations in real time, even when coins of the same or different denominations overlap, and totals their value.">
+  <link rel="canonical" href="https://toxicityradius.github.io/projects/coin-scan/">
+  <meta property="og:title" content="Coin-Scan | Dexter Soriano">
+  <meta property="og:description" content="Coin-Scan counts all new Philippine coin denominations in real time, even when coins of the same or different denominations overlap, and totals their value.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://toxicityradius.github.io/projects/coin-scan/">
+  <meta property="og:image" content="https://toxicityradius.github.io/assets/coin-scan-share.jpg">
+  <meta property="og:image:alt" content="Coin-Scan detects two overlapping Philippine coins totaling ₱30.">
+  <meta name="twitter:image" content="https://toxicityradius.github.io/assets/coin-scan-share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="preload" href="/assets/barlowcondensed.woff2" as="font" type="font/woff2" crossorigin>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }</style>
+  <link rel="expect" href="#main" blocking="render">
+  <script>
+    // Attach before blocking CSS. Rapid Back can supersede an earlier snapshot.
+    let currentTransition, currentArt;
+    // The incoming animation can be cancelled before pagereveal is delivered.
+    function observeTransition(transition) {
+      if (!transition || transition === currentTransition) return;
+      currentTransition?.skipTransition();
+      currentArt?.style.removeProperty('view-transition-name');
+      currentArt = null;
+      currentTransition = transition;
+      const release = () => {
+        if (transition !== currentTransition) return;
+        currentArt?.style.removeProperty('view-transition-name');
+        currentArt = currentTransition = null;
+      };
+      transition.finished.then(release,release);
+      transition.ready.catch(error => {
+        if (!['AbortError','InvalidStateError'].includes(error.name)) throw error;
+      });
+    }
+    observeTransition(document.activeViewTransition);
+    for (const type of ['pageswap', 'pagereveal']) {
+      addEventListener(type, event => {
+        const transition = event.viewTransition;
+        if (!transition) return;
+        observeTransition(transition);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          transition.skipTransition();
+          return;
+        }
+        const other = type === 'pageswap' ? event.activation?.entry : window.navigation?.activation?.from;
+        if (!other?.url) return;
+        const alternate = new URL(other.url);
+        const shared = [...document.querySelectorAll('[data-shared]')].find(node =>
+          '/projects/' + node.dataset.shared + '/' === alternate.pathname)
+          || document.querySelector('.case-intro [data-shared]');
+        if (!shared) return;
+        const box = shared.getBoundingClientRect();
+        if (box.bottom <= 0 || box.top >= innerHeight) return;
+        currentArt = shared;
+        shared.style.viewTransitionName = 'project-art';
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/script.js"></script>
+  <script defer src="/frames.js"></script>
+</head>
+<body id="top" style="--tone:#6de0af">
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <nav aria-label="Main">
+      <a class="brand" href="/">Dexter Soriano</a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="links">Menu<span></span></button>
+      <div class="nav-links" id="links">
+        <a href="/#work">Projects</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+        <a href="/Dexter_Soriano_Public.pdf" data-cv>Résumé</a>
+      </div>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <article class="case case-coin-scan">
+      <a class="back" href="/#coin-scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg> Back to projects</a>
+      <div class="case-intro">
+        <div class="case-copy">
+          <h1>Coin-Scan</h1>
+          <p class="role">Computer Vision Developer</p>
+          <p>I built a real-time computer vision system that recognizes all denominations of new Philippine coins, counts individual coins, and calculates their total value using a live camera feed.</p>
+        </div>
+        <figure>
+          <button class="play-short"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1 15 9 1 17Z"/></svg><span>Play walkthrough (0:40)</span></button>
+          <video data-shared="coin-scan" controls id="walkthrough" playsinline preload="none"
+          aria-label="Coin-Scan walkthrough" poster="/assets/Coin-Scan-Desktop-Poster.webp" data-mobile-poster="/assets/Coin-Scan-Mobile-Poster.webp">
+          <source media="(max-width: 759px)" src="/assets/web-Coin-Scan-Mobile-Walkthrough.mp4" type="video/mp4">
+          <source src="/assets/web-Coin-Scan-Desktop-Walkthrough.mp4" type="video/mp4">
+        </video>
+        <p class="media-error" hidden>Video unavailable. <a href="/assets/web-Coin-Scan-Desktop-Walkthrough.mp4">Open the MP4</a> or <a href="/assets/web-Coin-Scan-Mobile-Walkthrough.mp4">try the portrait version</a>.</p>
+          <div class="media-actions">
+            <details class="transcript"><summary>Read transcript</summary>
+            <p>Can a camera count these coins? Coin-Scan brings a trained coin detector into the browser.</p><p>As each coin enters the frame, the detector draws a box around it. The counting step filters overlapping boxes so one coin doesn’t count twice.</p><p>Take one coin away, and the tally updates from two to one. Coin-Scan recognizes Philippine coins of different denominations and calculates their total value directly on your device.</p></details>
+            <button type="button" hidden class="theater-toggle" aria-expanded="false" aria-controls="walkthrough">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H3v6m12-6h6v6M3 14v6h6m12-6v6h-6"/></svg>
+              <span>Expand</span>
+            </button>
+          </div>
+        </figure>
+      </div>
+      <div class="stack">
+        <p>Python, YOLOv8, OpenCV, ONNX Runtime, JavaScript</p>
+        <div class="resources"><a class="text-link" href="https://github.com/ToxicityRadius/Coin-Scan" target="_blank" rel="noopener">View source on GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></div>
+      </div>
+      <section class="story">
+        <h2>The Problem</h2>
+        <div><p>Counting coins becomes more challenging when they overlap, vary in size, or appear at different distances from the camera. Coins of the same denomination can be particularly difficult to distinguish when partially covering one another.</p><p>Coin-Scan identifies each visible coin individually, recognizes its denomination, and updates the total value in real time, even when multiple coins overlap.</p></div>
+      </section>
+      <section class="story">
+        <h2>My Contribution</h2><p>For the original ₱20 pilot, I trained a YOLOv8 Nano detector with 153 training images, built a camera workflow in Python and OpenCV, then exported the selected model to ONNX. I used ONNX Runtime in the browser so the detector can process a webcam frame locally.</p>
+      </section>
+      <section class="demo training">
+   <h2>Training Progress - Original ₱20 Pilot</h2>
+   <div class="readout"><label for="epoch">Epoch <output aria-live="off" id="epoch-number" for="epoch">64</output> / 64</label>
+     <span class="metric solid">mAP50 <output aria-live="off" id="loose">0.991</output></span>
+     <span class="metric dashed">mAP50-95 <output aria-live="off" id="strict">0.581</output></span>
+   </div>
+   <div class="epoch-chart">
+     <div class="epoch-plot">
+       <div class="score-axis" aria-hidden="true"><span>1.0</span><span>0.5</span><span>0.0</span></div>
+       <svg class="plot" viewBox="0 -5 630 210" preserveAspectRatio="none" role="img" aria-label="Mean average precision over 64 epochs. Both scores rise rapidly after epoch two. The stricter metric stays lower.">
+     <path d="M0 0H630M0 50H630M0 100H630M0 150H630M0 200H630" stroke="#ffffff30" stroke-width="1"/>
+     <polyline points="0,135.60 10,199.33 20,20.80 30,65.60 40,15.00 50,16.20 60,11.00 70,11.00 80,10.60 90,11.80 100,11.80 110,10.20 120,8.20 130,9.20 140,9.60 150,8.00 160,8.20 170,8.60 180,9.00 190,8.40 200,8.00 210,9.00 220,8.00 230,6.20 240,4.60 250,4.60 260,4.60 270,4.20 280,5.00 290,6.20 300,6.00 310,4.20 320,4.60 330,5.00 340,4.60 350,4.80 360,5.60 370,5.40 380,2.80 390,3.00 400,3.60 410,6.00 420,5.60 430,4.40 440,3.60 450,3.00 460,3.40 470,3.40 480,3.80 490,1.80 500,1.80 510,3.80 520,3.40 530,3.40 540,3.60 550,3.80 560,1.80 570,1.80 580,1.80 590,1.80 600,1.80 610,1.80 620,2.00 630,1.80" stroke="var(--tone)"/><polyline points="0,189.70 10,199.74 20,97.00 30,128.40 40,97.00 50,109.60 60,89.00 70,92.60 80,88.40 90,81.00 100,88.20 110,83.20 120,77.80 130,78.60 140,89.80 150,71.60 160,87.60 170,88.60 180,80.80 190,105.60 200,93.60 210,74.40 220,90.20 230,91.80 240,78.80 250,88.80 260,90.20 270,88.60 280,89.40 290,93.80 300,84.20 310,74.40 320,76.00 330,71.20 340,79.20 350,83.00 360,78.00 370,73.80 380,74.60 390,80.80 400,88.20 410,83.20 420,78.80 430,87.40 440,86.40 450,83.80 460,82.80 470,82.40 480,80.80 490,78.60 500,81.00 510,85.80 520,88.80 530,88.60 540,86.60 550,85.60 560,84.20 570,83.40 580,82.00 590,82.80 600,83.60 610,87.40 620,88.00 630,83.80" stroke-dasharray="4 5"/>
+     <path id="marker" d="M630 0V200" stroke-width="1"/>
+   </svg>
+       <span class="peak-point" aria-hidden="true"></span>
+     </div>
+     <div class="epoch-axis" aria-hidden="true"><span>1</span><span>16</span><strong>34</strong><span>48</span><span>64</span></div>
+   <input id="epoch" type="range" min="1" max="64" value="64" aria-describedby="plot-note peak-summary" data-values='[[0.322,0.0515],[0.00334,0.00129],[0.896,0.515],[0.672,0.358],[0.925,0.515],[0.919,0.452],[0.945,0.555],[0.945,0.537],[0.947,0.558],[0.941,0.595],[0.941,0.559],[0.949,0.584],[0.959,0.611],[0.954,0.607],[0.952,0.551],[0.96,0.642],[0.959,0.562],[0.957,0.557],[0.955,0.596],[0.958,0.472],[0.96,0.532],[0.955,0.628],[0.96,0.549],[0.969,0.541],[0.977,0.606],[0.977,0.556],[0.977,0.549],[0.979,0.557],[0.975,0.553],[0.969,0.531],[0.97,0.579],[0.979,0.628],[0.977,0.62],[0.975,0.644],[0.977,0.604],[0.976,0.585],[0.972,0.61],[0.973,0.631],[0.986,0.627],[0.985,0.596],[0.982,0.559],[0.97,0.584],[0.972,0.606],[0.978,0.563],[0.982,0.568],[0.985,0.581],[0.983,0.586],[0.983,0.588],[0.981,0.596],[0.991,0.607],[0.991,0.595],[0.981,0.571],[0.983,0.556],[0.983,0.557],[0.982,0.567],[0.981,0.572],[0.991,0.579],[0.991,0.583],[0.991,0.59],[0.991,0.586],[0.991,0.582],[0.991,0.563],[0.99,0.56],[0.991,0.581]]'>
+   </div>
+   <h3 class="comparison-label">Best vs. Final mAP50-95</h3>
+        <p class="checkpoint" id="peak-summary"><span>Best checkpoint (epoch 34) <strong>0.644</strong></span><span>Final epoch (64) <strong>0.581</strong></span></p>
+   <p id="plot-note">Move the slider to compare epochs. The solid line measures detection at one overlap threshold. The dashed line averages performance across ten overlap thresholds. Stricter thresholds require predicted boxes to overlap the labeled boxes more closely.</p>
+   <a class="text-link" href="https://github.com/ToxicityRadius/Coin-Scan/blob/main/training_distance_log.txt" target="_blank" rel="noopener">View training log</a>
+ </section>
+      <section class="system">
+        <h2>How It Works</h2>
+        <div class="signal-flow" role="img" aria-label="YOLOv8 training produces an ONNX model. ONNX Runtime combines that model with webcam frames in the browser. Filtered detections feed the image overlay and the peso total."><div class="signal-stage"><div><b>YOLOv8 Nano</b><span>Training images</span></div></div><div class="signal-link"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g><path vector-effect="non-scaling-stroke" d="M0 50C55 50 36 25 90 25H100"/></g></svg><i style="--end:25%"></i></div>
+          <div class="signal-stage"><div><b>ONNX file</b><span>Model weights</span></div><div><b>Webcam</b><span>Live frames</span></div></div><div class="signal-link"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g><path vector-effect="non-scaling-stroke" d="M0 25C55 25 36 50 90 50H100"/><path vector-effect="non-scaling-stroke" d="M0 75C55 75 36 50 90 50H100"/></g></svg><i style="--end:50%"></i></div>
+          <div class="signal-stage"><div><b>ONNX Runtime</b><span>Browser inference</span></div></div><div class="signal-link"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g><path vector-effect="non-scaling-stroke" d="M0 50C55 50 36 25 90 25H100"/><path vector-effect="non-scaling-stroke" d="M0 50C55 50 36 75 90 75H100"/></g></svg><i style="--end:25%"></i><i style="--end:75%"></i></div>
+          <div class="signal-stage"><div><b>Overlay</b><span>Coin locations</span></div><div><b>Counter</b><span>Peso total</span></div></div></div>
+        <ol>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0"/></svg>
+            <h3>Detect</h3>
+            <p>Identify individual coins in the live camera feed.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v6H9ZM2 16h6v6H2ZM16 16h6v6h-6ZM12 8v4M5 16v-4h14v4"/></svg>
+            <h3>Classify</h3>
+            <p>Recognize each coin’s denomination, including partially overlapping coins.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v14H2ZM8 21h8M12 18v3M2 8h20"/></svg>
+            <h3>Calculate</h3>
+            <p>Count the detected coins and continuously update their combined peso value.</p>
+          </li>
+        </ol>
+      </section>
+      <section class="story">
+        <h2>Engineering Challenge</h2><p>One of the key challenges was distinguishing overlapping coins from duplicate detections. The system needed to recognize individual coins of the same or different denominations while preventing a single coin from being counted twice.</p>
+      </section>
+      <section class="story decision">
+        <h2>Design Decision</h2><p>Larger frames require more computation. I chose a 960-pixel input to preserve detail at a distance and packaged the input size with the model so the browser could load it correctly.</p>
+      </section>
+      <section class="story results">
+        <h2>Original ₱20 Pilot Results</h2><p>The best checkpoint from the 64-epoch run reached 98.0% precision and 95.7% recall on 43 validation images containing 51 labeled coins. Its mAP50-95 was 0.644, compared with 0.581 at the final epoch. These results apply only to the original ₱20 pilot.</p>
+      </section>
+      <a id="next-project" class="next-project" href="/projects/formproof/" style="--tone:#80b8ff">
+        <div><span>Next project</span><strong>FormProof <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></strong></div>
+        <div class="successor" aria-hidden="true"><div class="art" data-shared="formproof">
+            <img src="/assets/FormProof-Desktop-Poster.webp" alt="" loading="lazy" decoding="async" width="1600" height="900">
+          </div></div>
+      </a>
+      <a class="back" href="/#coin-scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg> Back to projects</a>
+    </article>
+  </main>
+  <dialog id="cv-viewer" aria-label="Dexter Soriano CV">
+    <div class="cv-toolbar">
+      <h2 id="cv-title">Dexter Soriano <span> / CV</span></h2>
+      <a href="/Dexter_Soriano_Public.pdf" target="_blank" rel="noopener" aria-label="Open PDF in new tab">Open PDF <span aria-hidden="true">↗</span></a>
+      <a href="/Dexter_Soriano_Public.pdf" download class="cv-download" aria-label="Download PDF">Download<span> PDF</span></a>
+      <form method="dialog"><button aria-label="Close CV" autofocus>&times;</button></form>
+    </div>
+    <div class="cv-content"></div>
+    <section class="cv-reading" tabindex="0" aria-label="Résumé text" hidden><p><strong>DEXTER AIC SORIANO</strong><br>COMPUTER ENGINEERING<br>Technological Institute of the Philippines - Manila<br>Email Address: dexteraic001@gmail.com</p><h3>CAREER OBJECTIVE</h3><p>I am a Computer Engineering student with an interest in technology, problem-solving, and collaboration. I am seeking an internship where I can contribute to meaningful projects, help improve existing processes, and develop my professional skills through hands-on experience.</p><h3>DESIGN PROJECTS COMPLETED/ RESEARCHES</h3><p><strong>FormProof</strong><br>Created a TypeScript command-line tool that uses Playwright and axe-core to trace web accessibility issues to likely source files. Added human approval for AI-assisted repairs, automated rescans and regression tests.</p><p><strong>ClaimCheck</strong><br>Built a document-review app using React, TypeScript, Cloudflare APIs, and private Supabase storage. Implemented PDF, DOCX, and image text extraction, browser-based OCR, and source-passage retrieval, with review history, human notes, and PDF/JSON report exports.</p><p><strong>Student Advising Portal</strong><br>Co-developed a full-stack academic advising platform for students, advisers, program chairs and administrators using React, Express and PostgreSQL. Contributed to automated study plans, prerequisite checks, student records and course demand forecasting.</p><p><strong>Coin-Scan</strong><br>Developed a real-time Philippine coin detector using Python, YOLOv8 and OpenCV, piloted on 20-peso coins. Implemented browser-based inference with ONNX Runtime and a Python workflow for detecting coins from camera images.</p><p><strong>LikhAsin</strong><br>Co-designed an open-pan salt cooker that automatically feeds rice husks into the furnace and monitors its temperature.</p><h3>KNOWLEDGE, SKILLS AND ATTITUDE</h3><h4>Knowledge</h4><ul><li>Knowledge of student governance covers student representation and council operations.</li><li>Organizational knowledge includes event planning and committee coordination.</li><li>Community engagement knowledge covers outreach programs and volunteer activities.</li><li>Digital safety knowledge includes cybersecurity awareness and cybercrime prevention.</li></ul><h4>Skills</h4><ul><li>Programming languages include Python, TypeScript, JavaScript and SQL.</li><li>Web development skills include HTML, CSS, React, Node.js, Express.js and Django.</li><li>Data science and machine learning tools include pandas, NumPy, scikit-learn, PyTorch, YOLOv8, OpenCV and ONNX.</li><li>Database skills include relational database design, PostgreSQL and Supabase.</li><li>Development and testing tools include Git, GitHub Actions, Docker, Playwright, Jest and axe-core.</li><li>Embedded systems skills include programming ESP32 devices with Arduino.</li></ul><h4>Attitude</h4><ul><li>Constructive feedback guides continuous learning and improvement.</li><li>Accountability guides the completion of assigned tasks.</li><li>Professional conduct prioritizes confidentiality and responsible information handling.</li><li>Collaboration supports effective problem-solving and shared team goals.</li></ul><h3>LEADERSHIP ACTIVITIES</h3><h4>Campus Ambassador Head - Globe Digital Thumbprint Program</h4><div>Technological Institute of the Philippines - Manila (2025 - Present)</div><div>Serve as a resource speaker for cybersecurity and AI seminars and campaigns against cybercrime.</div><h4>President - Supreme Student Council, Technological Institute of the Philippines - Manila (April 2025 - May 2026)</h4><div>Represented the student body in institutional decisions and led university-wide student governance.</div><h4>Vice-Mayor - Computer Engineering Department Student Council</h4><div>Technological Institute of the Philippines - Manila (2024 - 2025)</div><div>Managed department-level student affairs and coordinated engineering events.</div><h4>Organizational Mentee - College of Engineering and Architecture Council (2023 - 2024)</h4><div>Supported the Organizational Committee in coordinating and carrying out council events.</div><h4>Vice Mayor Mentee - Computer Engineering Department Student Council</h4><div>Technological Institute of the Philippines - Manila (2023 - 2024)</div><div>Assisted the Vice Mayor with department-level student affairs and event coordination.</div><h3>SEMINARS AND TRAININGS ATTENDED</h3><p><strong>Robotics Technoshop 4.0</strong><br>Edustria High School by FEU and Technological Institute of the Philippines<br>November 23, 2025</p><p><strong>Leadership Convergence (LeadCon) 2025</strong><br>Technological Institute of the Philippines - Manila, Arlegui Campus<br>October 20, 2025</p><p><strong>Elective Seminar: Pathways to Your Future</strong><br>Technological Institute of the Philippines - Manila<br>November 29, 2024</p><p><strong>Leadership Convergence (LeadCon) 2024</strong><br>Camp Benjamin, Alfonso, Cavite<br>October 03, 2024</p><p><strong>9th Youth for Leadership Summit (Y4LS)</strong><br>The John Clements Hub, 14th Floor LKG Tower, 6801 Ayala Avenue, Makati City<br>October 20, 2023</p><h3>EXTRA AND CO-CURRICULAR ENGAGEMENT AND VOLUNTEER WORK</h3><p><strong>Community Engagement Services Council</strong><br>Member<br>June 01, 2024 - May 01, 2026</p><h3>OTHER SKILLS</h3><ul><li>Typing Speed: 130 words per minute</li><li>Social Media Management</li><li>Customer Service or Peer Support Experience</li><li>Quick Adaptation to New Software and Tasks</li><li>Communication in English and Filipino</li></ul></section>
+    <div class="cv-pager" role="group" aria-label="CV pages">
+      <button class="cv-mode" type="button">Read text</button>
+      <button type="button" data-page="-1" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <output aria-live="polite">Page 1 of 2</output>
+      <button type="button" data-page="1" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="cv-scale"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="zoom-plus" d="M10 7v6"/></svg><span>Zoom in</span></button>
+    </div>
+    <template id="cv-pages">
+      <div class="cv-pages" tabindex="0" role="region" aria-label="CV preview. Open the PDF for selectable text.">
+        <button class="cv-zoom" aria-label="Zoom CV pages" aria-pressed="false">
+          <img src="/public-page-1.webp" width="1428" height="1848" alt="CV page 1 of 2. Career objective, projects and skills.">
+          <img src="/public-page-2.webp" width="1428" height="1848" alt="CV page 2 of 2. Leadership, training, volunteer work and other skills.">
+        </button>
+      </div>
+    </template>
+  </dialog>
+</body>
+</html>

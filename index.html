@@ -1,1006 +1,572 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Dexter Soriano is a Computer Engineering student majoring in Data Science at TIP Manila, building machine learning, computer vision, and frontend projects." />
-  <meta name="robots" content="index,follow" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Dexter Soriano - Portfolio" />
-  <meta property="og:description" content="Computer Engineering student focused on Data Science, ML/CV, and modern web experiences." />
-  <meta property="og:url" content="https://toxicityradius.github.io/" />
-  <meta property="og:image" content="https://toxicityradius.github.io/images/hero-portrait.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Dexter Soriano - Portfolio" />
-  <meta name="twitter:description" content="Computer Engineering student focused on Data Science, ML/CV, and modern web experiences." />
-  <meta name="twitter:image" content="https://toxicityradius.github.io/images/hero-portrait.jpg" />
-  <link rel="canonical" href="https://toxicityradius.github.io/" />
-  <title>Dexter Soriano — Portfolio</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="image" href="images/hero-portrait.jpg" />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link rel="stylesheet" href="styles.css" />
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/ScrollTrigger.min.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08080a">
+  <title>Dexter Soriano | Software Developer &amp; Data Scientist</title>
+  <meta name="description" content="Explore Dexter Soriano’s work in software development and data science, from academic advising and computer vision to accessibility testing and document analysis.">
+  <link rel="canonical" href="https://toxicityradius.github.io/">
+  <meta property="og:title" content="Dexter Soriano | Software Developer &amp; Data Scientist">
+  <meta property="og:description" content="Explore Dexter Soriano’s work in software development and data science, from academic advising and computer vision to accessibility testing and document analysis.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://toxicityradius.github.io/">
+  <meta property="og:image" content="https://toxicityradius.github.io/assets/dexter-soriano.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="preload" href="/assets/barlowcondensed.woff2" as="font" type="font/woff2" crossorigin>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }</style>
+  <link rel="expect" href="#main" blocking="render">
+  <script>
+    // Attach before blocking CSS. Rapid Back can supersede an earlier snapshot.
+    let currentTransition, currentArt;
+    // The incoming animation can be cancelled before pagereveal is delivered.
+    function observeTransition(transition) {
+      if (!transition || transition === currentTransition) return;
+      currentTransition?.skipTransition();
+      currentArt?.style.removeProperty('view-transition-name');
+      currentArt = null;
+      currentTransition = transition;
+      const release = () => {
+        if (transition !== currentTransition) return;
+        currentArt?.style.removeProperty('view-transition-name');
+        currentArt = currentTransition = null;
+      };
+      transition.finished.then(release,release);
+      transition.ready.catch(error => {
+        if (!['AbortError','InvalidStateError'].includes(error.name)) throw error;
+      });
+    }
+    observeTransition(document.activeViewTransition);
+    for (const type of ['pageswap', 'pagereveal']) {
+      addEventListener(type, event => {
+        const transition = event.viewTransition;
+        if (!transition) return;
+        observeTransition(transition);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          transition.skipTransition();
+          return;
+        }
+        const other = type === 'pageswap' ? event.activation?.entry : window.navigation?.activation?.from;
+        if (!other?.url) return;
+        const alternate = new URL(other.url);
+        const shared = [...document.querySelectorAll('[data-shared]')].find(node =>
+          '/projects/' + node.dataset.shared + '/' === alternate.pathname)
+          || document.querySelector('.case-intro [data-shared]');
+        if (!shared) return;
+        const box = shared.getBoundingClientRect();
+        if (box.bottom <= 0 || box.top >= innerHeight) return;
+        currentArt = shared;
+        shared.style.viewTransitionName = 'project-art';
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/assets/gsap.min.js"></script>
+  <link rel="stylesheet" href="/frames.css">
+  <script defer src="/script.js"></script>
+  <script defer src="/frames.js"></script>
 </head>
-
-<body>
-
-  <!-- Custom Cursor -->
-  <div class="cursor" aria-hidden="true">
-    <div class="cursor-dot"></div>
-    <div class="cursor-ring"></div>
-  </div>
-
-  <!-- Navigation -->
-  <nav id="navbar" role="navigation" aria-label="Main navigation">
-    <div class="nav-container">
-      <a href="#hero" class="nav-logo" id="dexter-button" aria-label="Back to top">Dexter Soriano</a>
-      <ul class="nav-links" role="list">
-        <li><a href="#about" class="nav-link">About</a></li>
-        <li><a href="#skills" class="nav-link">Skills</a></li>
-        <li><a href="#projects" class="nav-link">Projects</a></li>
-        <li><a href="#experience" class="nav-link">Experience</a></li>
-      </ul>
-      <a href="#contact" class="btn-connect">Let's Connect</a>
-      <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <nav aria-label="Main">
+      <a class="brand" href="#top">Dexter Soriano</a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="links">Menu<span></span></button>
+      <div class="nav-links" id="links">
+        <a href="#work">Projects</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+        <a href="/Dexter_Soriano_Public.pdf" data-cv>Résumé</a>
+      </div>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="name">
+      <img class="portrait" src="/assets/dexter-soriano.jpg" alt="Dexter Soriano" width="2000" height="1333" fetchpriority="high" sizes="(max-aspect-ratio:11/10) 98svh, (min-aspect-ratio:2/1) 80vw, 160svh" srcset="/assets/sizes/dexter-soriano-640.webp 640w, /assets/sizes/dexter-soriano-864.webp 864w, /assets/sizes/dexter-soriano-1152.webp 1152w, /assets/sizes/dexter-soriano-1500.webp 1500w, /assets/sizes/dexter-soriano-2000.webp 2000w">
+      <div class="intro">
+        <h1 id="name" aria-label="Dexter Soriano"><span aria-hidden="true"><i>D</i><i>e</i><i>x</i><i>t</i><i>e</i><i>r</i></span> <span aria-hidden="true"><i>S</i><i>o</i><i>r</i><i>i</i><i>a</i><i>n</i><i>o</i></span></h1>
+        <p>Software Developer &amp; Data Scientist<span>Based in Manila, Philippines</span></p>
+      </div>
+      <div class="cue"><a href="#work">View projects <span aria-hidden="true">&darr;</span></a><a href="#about">About me <span aria-hidden="true">&darr;</span></a></div>
+    </section>
+    <div class="disciplines" id="expertise-strip">
+      <div class="discipline-list">
+        <span>Software Development</span>
+        <span>Data Science</span>
+        <span>Machine Learning</span>
+        <span>Computer Vision</span>
+        <span>Accessibility Testing</span>
+        <span>Web Development</span>
+        <span>Document Processing</span>
+        <span>Data Visualization</span>
+        <span>Cloud Deployment</span>
+      </div>
+      <button type="button" hidden aria-label="Pause expertise strip"></button>
     </div>
-  </nav>
-
-  <!-- Mobile Menu -->
-  <div id="mobile-menu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation menu">
-    <div class="mobile-menu-overlay" id="menu-overlay"></div>
-    <div class="mobile-menu-panel">
-      <button class="mobile-menu-close" id="menu-close" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
-      <ul class="mobile-nav-links" role="list">
-        <li><a href="#about" class="mobile-nav-link">About</a></li>
-        <li><a href="#skills" class="mobile-nav-link">Skills</a></li>
-        <li><a href="#projects" class="mobile-nav-link">Projects</a></li>
-        <li><a href="#experience" class="mobile-nav-link">Experience</a></li>
-        <li><a href="#contact" class="mobile-nav-link">Let's Connect</a></li>
-      </ul>
-    </div>
-  </div>
-
-  <main>
-
-    <!-- Hero Section -->
-    <section id="hero" aria-labelledby="hero-heading">
-      <canvas id="particle-canvas" aria-hidden="true"></canvas>
-      <div class="hero-grid-overlay" aria-hidden="true"></div>
-      <p class="hero-watermark" aria-hidden="true">DATA · DESIGN · LEADERSHIP</p>
-      <div class="hero-content">
-        <div class="hero-badge">
-          <span class="badge-dot"></span>
-          Available for opportunities
+    <section aria-labelledby="projects-heading">
+    <article id="work" tabindex="-1" aria-labelledby="work-title">
+      <div class="work-head">
+        <h2 id="projects-heading">Projects</h2>
+        <div class="portal-copy">
+          <h3 id="work-title"><a href="/projects/student-advising-portal/" data-hint="View project"><span>Student</span> <span>Advising</span> <span>Portal</span></a></h3>
+          <div class="credit">
+            <p>Full-Stack Co-Developer</p>
+            <p>Students check course eligibility, advisers review study plans, and program chairs forecast demand.</p>
+          </div>
+          <a class="project-link text-link" aria-label="View project, Student Advising Portal" href="/projects/student-advising-portal/">View project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
         </div>
-        <p class="hero-current">Currently: SSC President @ TIP Manila</p>
-        <h1 id="hero-heading" class="hero-name">Dexter<br /><span class="hero-name-accent">Soriano</span></h1>
-        <p class="hero-spec">BS Computer Engineering &nbsp;·&nbsp; <strong>Data Science</strong></p>
-        <p class="hero-role">A <span id="changing-subtext" class="hero-role-accent"></span></p>
-        <p class="hero-tagline">Building computer vision systems and data-driven applications at TIP Manila.</p>
-        <div class="hero-socials">
-          <a href="https://www.facebook.com/sdexteraic/" class="social-pill" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook" aria-hidden="true"></i> Facebook</a>
-          <a href="https://www.instagram.com/dexteraz23/" class="social-pill" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram" aria-hidden="true"></i> Instagram</a>
-          <a href="https://github.com/ToxicityRadius" class="social-pill" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> GitHub</a>
-          <a href="https://www.linkedin.com/in/dexter-aic-soriano-382063335/" class="social-pill" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin" aria-hidden="true"></i> LinkedIn</a>
+      </div>
+      <div class="film" data-shared="student-advising-portal">
+        <video controls playsinline preload="none" muted loop
+          aria-label="Student Advising Portal walkthrough" poster="/assets/Portal-Poster.webp">
+          <source media="(max-width: 759px)" src="/assets/Portal-Walkthrough-Mobile-Web.mp4" type="video/mp4">
+          <source src="/assets/Portal-Walkthrough-Refined-Web.mp4" type="video/mp4">
+        </video>
+        <p class="media-error" hidden>Video unavailable. <a href="/assets/Portal-Walkthrough-Refined-Web.mp4">Open the MP4</a> or <a href="/assets/Portal-Walkthrough-Mobile-Web.mp4">try the portrait version</a>.</p>
+      </div>
+    </article>
+    <div class="features"><article id="coin-scan" class="feature" style="--tone:#6de0af" aria-labelledby="title-coin-scan">
+      <div class="feature-visual film" data-shared="coin-scan">
+        <video controls playsinline preload="none" muted loop
+          aria-label="Coin-Scan walkthrough" poster="/assets/Coin-Scan-Desktop-Poster.webp" data-mobile-poster="/assets/Coin-Scan-Mobile-Poster.webp">
+          <source media="(max-width: 759px)" src="/assets/web-Coin-Scan-Mobile-Walkthrough.mp4" type="video/mp4">
+          <source src="/assets/web-Coin-Scan-Desktop-Walkthrough.mp4" type="video/mp4">
+        </video>
+        <p class="media-error" hidden>Video unavailable. <a href="/assets/web-Coin-Scan-Desktop-Walkthrough.mp4">Open the MP4</a> or <a href="/assets/web-Coin-Scan-Mobile-Walkthrough.mp4">try the portrait version</a>.</p>
+      </div>
+      <div class="feature-copy">
+        <h3 id="title-coin-scan"><a href="/projects/coin-scan/">Coin-Scan</a></h3>
+        <p class="discipline">Computer Vision Developer</p>
+        <p>A real-time computer vision system that recognizes new Philippine coins and calculates their total value, even when coins of the same or different denominations overlap.</p>
+        <a class="text-link" href="/projects/coin-scan/" aria-label="View project, Coin-Scan">View project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+      </div>
+    </article>
+    <article id="formproof" class="feature" style="--tone:#80b8ff" aria-labelledby="title-formproof">
+      <div class="feature-visual film" data-shared="formproof">
+        <video controls playsinline preload="none" muted loop
+          aria-label="FormProof walkthrough" poster="/assets/FormProof-Desktop-Poster.webp" data-mobile-poster="/assets/FormProof-Mobile-Poster.webp">
+          <source media="(max-width: 759px)" src="/assets/FormProof-Mobile-Walkthrough.mp4" type="video/mp4">
+          <source src="/assets/FormProof-Desktop-Walkthrough.mp4" type="video/mp4">
+        </video>
+        <p class="media-error" hidden>Video unavailable. <a href="/assets/FormProof-Desktop-Walkthrough.mp4">Open the MP4</a> or <a href="/assets/FormProof-Mobile-Walkthrough.mp4">try the portrait version</a>.</p>
+      </div>
+      <div class="feature-copy">
+        <h3 id="title-formproof"><a href="/projects/formproof/">FormProof</a></h3>
+        <p class="discipline">Developer Tooling Engineer</p>
+        <p>Trace an accessibility issue to its likely source file, then verify the fix on the same page.</p>
+        <a class="text-link" href="/projects/formproof/" aria-label="View project, FormProof">View project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+      </div>
+    </article>
+    <article id="claimcheck" class="feature" style="--tone:#c6acff" aria-labelledby="title-claimcheck">
+      <div class="feature-visual film" data-shared="claimcheck">
+        <video controls playsinline preload="none" muted loop
+          aria-label="ClaimCheck walkthrough" poster="/assets/ClaimCheck-Desktop-Poster.webp" data-mobile-poster="/assets/ClaimCheck-Mobile-Poster.webp">
+          <source media="(max-width: 759px)" src="/assets/ClaimCheck-Mobile-Walkthrough.mp4" type="video/mp4">
+          <source src="/assets/ClaimCheck-Desktop-Walkthrough.mp4" type="video/mp4">
+        </video>
+        <p class="media-error" hidden>Video unavailable. <a href="/assets/ClaimCheck-Desktop-Walkthrough.mp4">Open the MP4</a> or <a href="/assets/ClaimCheck-Mobile-Walkthrough.mp4">try the portrait version</a>.</p>
+      </div>
+      <div class="feature-copy">
+        <h3 id="title-claimcheck"><a href="/projects/claimcheck/">ClaimCheck</a></h3>
+        <p class="discipline">Full-Stack Developer</p>
+        <p>Compare claims with source passages and export your review with the evidence attached.</p>
+        <a class="text-link" href="/projects/claimcheck/" aria-label="View project, ClaimCheck">View project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+      </div>
+    </article></div>
+    </section>
+        <section id="about" tabindex="-1" aria-labelledby="about-heading">
+      <div class="about-top">
+        <h2 id="about-heading">About me</h2>
+        <a href="#experience" class="text-link">Experience and education <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-8-8 8 8 8-8"/></svg></a>
+      </div>
+      <div class="about-journey">
+        <div class="journey-photo">
+          <img src="/assets/profile/campus.jpg" width="2000" height="1333" loading="lazy" decoding="async"
+            alt="Dexter walking along a shaded campus path" sizes="(max-width:959px) 92vw, 50vw" srcset="/assets/sizes/campus-480.webp 480w, /assets/sizes/campus-768.webp 768w, /assets/sizes/campus-1100.webp 1100w, /assets/sizes/campus-1600.webp 1600w">
         </div>
-        <div class="hero-cta">
-          <a href="mailto:mdasoriano01@tip.edu.ph?subject=CV%20Request%20-%20Dexter%20Soriano" class="btn-primary" aria-label="Request CV by email">
-            <i class="fa-solid fa-envelope" aria-hidden="true"></i> Request CV
+        <div class="journey-copy">
+          <h3>It starts on campus.</h3>
+          <p>I'm Dexter, a Computer Engineering student majoring in Data Science at the Technological Institute of the Philippines in Manila. I served as president of its Supreme Student Council.</p>
+        </div>
+        <div class="journey-photo">
+          <img src="/assets/profile/electronics.jpg" width="2000" height="1333" loading="lazy" decoding="async"
+            alt="Dexter connecting wires to a sensor on a breadboard" sizes="(max-width:959px) 92vw, 50vw" srcset="/assets/sizes/electronics-480.webp 480w, /assets/sizes/electronics-768.webp 768w, /assets/sizes/electronics-1100.webp 1100w, /assets/sizes/electronics-1600.webp 1600w">
+        </div>
+        <div class="journey-copy">
+          <h3>From code to circuits.</h3>
+          <p>At the workbench, I can follow a signal from a sensor, through a few wires, all the way into my code. That connection is one of my favorite parts of Computer Engineering.</p>
+        </div>
+        <div class="journey-photo">
+          <img src="/assets/profile/commute.jpg" width="2000" height="1333" loading="lazy" decoding="async"
+            alt="Dexter looking at his phone in the back seat of a vehicle" sizes="(max-width:959px) 92vw, 50vw" srcset="/assets/sizes/commute-480.webp 480w, /assets/sizes/commute-768.webp 768w, /assets/sizes/commute-1100.webp 1100w, /assets/sizes/commute-1600.webp 1600w">
+        </div>
+        <div class="journey-copy">
+          <h3>A camera that counts coins.</h3>
+          <p>For Coin-Scan, I trained a model to recognize Philippine coins in a live camera feed.</p>
+          <p>I want to keep working where software development and data science meet, building tools people can use with the devices they already have.</p>
+        </div>
+      </div>
+    </section>
+    <section id="archive" aria-labelledby="archive-title">
+      <h2 id="archive-title">Project archive</h2>
+      <div class="archive-filters" role="group" aria-label="Filter projects" hidden>
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="data-science" aria-pressed="false">Data Science</button>
+        <button type="button" data-filter="frontend" aria-pressed="false">Frontend</button>
+        <button type="button" data-filter="fullstack" aria-pressed="false">Full-Stack</button>
+        <span class="archive-count" role="status">10 projects</span>
+      </div>
+      <details data-category="frontend fullstack">
+        <summary><span>Project UNITE</span><span>Full-Stack</span></summary>
+        <div class="archive-content">
+          <a class="unite-preview" href="/assets/archive/unite.jpg" target="_blank" rel="noopener" aria-label="View full-size Project UNITE screenshot in a new tab">
+            <img src="/assets/archive/unite.jpg" width="1100" height="688" loading="lazy" decoding="async" alt="Project UNITE landing page for officer attendance and inventory tracking.">
+            <span>View full-size screenshot <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></span>
           </a>
-          <a href="#projects" class="btn-secondary" aria-label="View projects">
-            View Projects <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-          </a>
-        </div>
-        <div class="hero-scroll-hint" aria-hidden="true">
-          <span>Scroll to explore</span>
-          <div class="scroll-line"></div>
-        </div>
-      </div>
-      <div class="hero-image-wrap">
-        <div class="hero-image-ring"></div>
-        <img
-          src="images/hero-portrait.jpg"
-          alt="Portrait of Dexter Soriano"
-          class="hero-image"
-          width="320"
-          height="320"
-          loading="eager"
-        />
-      </div>
-    </section>
-
-    <!-- About Section -->
-    <section id="about" class="section" aria-labelledby="about-heading">
-      <div class="section-container">
-        <div class="about-grid">
-          <div class="about-image-col">
-            <div class="about-image-frame">
-              <img
-                src="https://raw.githubusercontent.com/ToxicityRadius/toxicityradius.github.io/19db8fe6747d3ec16242104d1d3ec4aed4272dab/485ae92d-94a4-4f1e-89a6-d3f26df27ffa.jpg"
-                alt="Dexter Soriano"
-                class="about-image"
-                width="380"
-                height="380"
-                loading="lazy"
-              />
-              <div class="about-image-accent" aria-hidden="true"></div>
-            </div>
-          </div>
-          <div class="about-text-col">
-            <p class="section-eyebrow">01 — About Me</p>
-            <h2 id="about-heading" class="section-title">Data Science Student<br />&amp; Council President</h2>
-            <p class="about-body">I'm a Computer Engineering student majoring in <strong>Data Science</strong> at T.I.P. Manila, with a deep interest in machine learning, computer vision, and building intelligent applications. As the current SSC President, I combine technical problem-solving with leadership — aiming to create meaningful impact through data-driven technology and continuous learning.</p>
-            <a href="#experience" class="btn-primary">View Experience <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Skills Section -->
-    <section id="skills" class="section" aria-labelledby="skills-heading">
-      <div class="section-container">
-        <div class="section-header">
-          <p class="section-eyebrow">02 — Technical Toolkit</p>
-          <h2 id="skills-heading" class="section-title">Languages &amp; Tools</h2>
-        </div>
-        <div class="bento-grid">
-          <!-- HTML Card -->
-          <div class="bento-card bento-wide glass-card">
-            <div class="bento-card-header">
-              <div class="bento-card-icon"><i class="fa-brands fa-html5" aria-hidden="true"></i></div>
-              <div class="bento-card-meta">
-                <h3 class="bento-card-title">HTML</h3>
-                <p class="bento-card-desc">Semantic markup &amp; structure</p>
-              </div>
-            </div>
-            <div class="code-snippet">
-              <pre><code><span class="tok-tag">&lt;!DOCTYPE</span> <span class="tok-attr">html</span><span class="tok-tag">&gt;</span>
-<span class="tok-tag">&lt;html</span> <span class="tok-attr">lang</span>=<span class="tok-str">"en"</span><span class="tok-tag">&gt;</span>
-  <span class="tok-tag">&lt;head&gt;&lt;title&gt;</span><span class="tok-txt">Sample</span><span class="tok-tag">&lt;/title&gt;&lt;/head&gt;</span>
-  <span class="tok-tag">&lt;body&gt;</span>
-    <span class="tok-tag">&lt;h1&gt;</span><span class="tok-txt">Hello, World!</span><span class="tok-tag">&lt;/h1&gt;</span>
-  <span class="tok-tag">&lt;/body&gt;</span>
-<span class="tok-tag">&lt;/html&gt;</span></code></pre>
-            </div>
-          </div>
-          <!-- CSS Card -->
-          <div class="bento-card glass-card">
-            <div class="bento-card-header">
-              <div class="bento-card-icon"><i class="fa-brands fa-css3-alt" aria-hidden="true"></i></div>
-              <div class="bento-card-meta">
-                <h3 class="bento-card-title">CSS</h3>
-                <p class="bento-card-desc">Styles &amp; layouts</p>
-              </div>
-            </div>
-            <div class="code-snippet">
-              <pre><code><span class="tok-sel">body</span> {
-  <span class="tok-prop">background</span>: <span class="tok-val">#f9f9f9</span>;
-  <span class="tok-prop">font-family</span>: <span class="tok-str">'Arial'</span>;
-}
-<span class="tok-sel">h1</span> {
-  <span class="tok-prop">color</span>: <span class="tok-val">#0055aa</span>;
-}</code></pre>
-            </div>
-          </div>
-          <!-- JavaScript Card -->
-          <div class="bento-card glass-card">
-            <div class="bento-card-header">
-              <div class="bento-card-icon"><i class="fa-brands fa-js" aria-hidden="true"></i></div>
-              <div class="bento-card-meta">
-                <h3 class="bento-card-title">JavaScript</h3>
-                <p class="bento-card-desc">Dynamic interactions</p>
-              </div>
-            </div>
-            <div class="code-snippet">
-              <pre><code><span class="tok-kw">window</span>.<span class="tok-fn">addEventListener</span>(
-  <span class="tok-str">'resize'</span>, () =&gt; {
-  <span class="tok-kw">const</span> <span class="tok-var">w</span> = <span class="tok-kw">window</span>.<span class="tok-prop">innerWidth</span>;
-  <span class="tok-kw">const</span> <span class="tok-var">h</span> = <span class="tok-kw">window</span>.<span class="tok-prop">innerHeight</span>;
-});<br><br></code></pre>
-            </div>
-          </div>
-          <!-- React Card -->
-          <div class="bento-card glass-card">
-            <div class="bento-card-header">
-              <div class="bento-card-icon"><i class="fa-brands fa-react" aria-hidden="true"></i></div>
-              <div class="bento-card-meta">
-                <h3 class="bento-card-title">React</h3>
-                <p class="bento-card-desc">Component-based UI</p>
-              </div>
-            </div>
-            <div class="code-snippet">
-              <pre><code><span class="tok-kw">function</span> <span class="tok-fn">ProjectCard</span>() {
-  <span class="tok-kw">return</span> (
-    <span class="tok-tag">&lt;article</span> <span class="tok-attr">className</span>=<span class="tok-str">"card"</span><span class="tok-tag">&gt;</span>
-      <span class="tok-tag">&lt;h3&gt;</span><span class="tok-txt">React Project</span><span class="tok-tag">&lt;/h3&gt;</span>
-    <span class="tok-tag">&lt;/article&gt;</span>
-  );
-}</code></pre>
-            </div>
-          </div>
-          <!-- PyTorch Card -->
-          <div class="bento-card glass-card">
-            <div class="bento-card-header">
-              <div class="bento-card-icon"><i class="fa-solid fa-fire" aria-hidden="true"></i></div>
-              <div class="bento-card-meta">
-                <h3 class="bento-card-title">PyTorch</h3>
-                <p class="bento-card-desc">Deep learning &amp; training</p>
-              </div>
-            </div>
-            <div class="code-snippet">
-              <pre><code><span class="tok-kw">import</span> torch
-model = <span class="tok-fn">YOLO</span>(<span class="tok-str">'yolov8s.pt'</span>)
-x = torch.<span class="tok-fn">rand</span>(<span class="tok-num">1</span>, <span class="tok-num">3</span>, <span class="tok-num">640</span>, <span class="tok-num">640</span>)
-out = model.<span class="tok-fn">predict</span>(x)<br><br><br></code></pre>
-            </div>
-          </div>
-          <div class="bento-card glass-card">
-            <div class="bento-card-header">
-              <div class="bento-card-icon"><i class="fa-brands fa-python" aria-hidden="true"></i></div>
-              <div class="bento-card-meta">
-                <h3 class="bento-card-title">Python</h3>
-                <p class="bento-card-desc">Data science &amp; ML</p>
-              </div>
-            </div>
-            <div class="code-snippet">
-              <pre><code><span class="tok-kw">from</span> ultralytics <span class="tok-kw">import</span> <span class="tok-fn">YOLO</span>
-model = <span class="tok-fn">YOLO</span>(<span class="tok-str">'yolov8n.pt'</span>)
-results = model.<span class="tok-fn">train</span>(
-  data=<span class="tok-str">'data.yaml'</span>,
-  epochs=<span class="tok-num">100</span>, imgsz=<span class="tok-num">960</span>)<br><br></code></pre>
-            </div>
-          </div>
-          <!-- Pandas / NumPy Card -->
-          <div class="bento-card bento-wide glass-card">
-            <div class="bento-card-header">
-              <div class="bento-card-icon"><i class="fa-solid fa-table" aria-hidden="true"></i></div>
-              <div class="bento-card-meta">
-                <h3 class="bento-card-title">Pandas &amp; NumPy</h3>
-                <p class="bento-card-desc">Data wrangling &amp; analysis</p>
-              </div>
-            </div>
-            <div class="code-snippet">
-              <pre><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> <span class="tok-var">pd</span>
-df = pd.<span class="tok-fn">read_csv</span>(<span class="tok-str">'data.csv'</span>)
-df.<span class="tok-fn">dropna</span>(inplace=<span class="tok-kw">True</span>)
-print(df.<span class="tok-fn">describe</span>())<br><br><br></code></pre>
-            </div>
-          </div>
-          <!-- SQL Card -->
-          <div class="bento-card glass-card">
-            <div class="bento-card-header">
-              <div class="bento-card-icon"><i class="fa-solid fa-database" aria-hidden="true"></i></div>
-              <div class="bento-card-meta">
-                <h3 class="bento-card-title">SQL</h3>
-                <p class="bento-card-desc">Queries &amp; databases</p>
-              </div>
-            </div>
-            <div class="code-snippet">
-              <pre><code><span class="tok-kw">SELECT</span> name,
-  <span class="tok-fn">AVG</span>(score) <span class="tok-kw">AS</span> avg
-<span class="tok-kw">FROM</span> results
-<span class="tok-kw">GROUP BY</span> name
-<span class="tok-kw">ORDER BY</span> avg <span class="tok-kw">DESC</span>;<br><br></code></pre>
-            </div>
-          </div>
-          <!-- OpenCV / Computer Vision Card -->
-          <div class="bento-card bento-wide glass-card">
-            <div class="bento-card-header">
-              <div class="bento-card-icon"><i class="fa-solid fa-eye" aria-hidden="true"></i></div>
-              <div class="bento-card-meta">
-                <h3 class="bento-card-title">OpenCV</h3>
-                <p class="bento-card-desc">Computer vision</p>
-              </div>
-            </div>
-            <div class="code-snippet">
-              <pre><code><span class="tok-kw">import</span> cv2
-cap = cv2.<span class="tok-fn">VideoCapture</span>(<span class="tok-num">0</span>)
-circles = cv2.<span class="tok-fn">HoughCircles</span>(
-  gray, cv2.HOUGH_GRADIENT,
-  dp=<span class="tok-num">1.2</span>, minDist=<span class="tok-num">40</span>)<br><br></code></pre>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="highlights" class="section section-compact" aria-labelledby="highlights-heading">
-      <div class="section-container">
-        <div class="section-header section-header-inline">
           <div>
-            <p class="section-eyebrow">Snapshot — 2026</p>
-            <h2 id="highlights-heading" class="section-title">Impact Highlights</h2>
+            <p>Student council officers can log attendance and track inventory in one place. I worked on the web application and deployed it on Render.</p>
+            <p class="archive-tools">Django, HTML, CSS, JavaScript</p>
+            <div class="archive-links">
+              <a href="https://github.com/ToxicityRadius/Project-Unite" target="_blank" rel="noopener noreferrer" aria-label="View source for Project UNITE">View source<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+              <a href="https://project-unite.onrender.com/" target="_blank" rel="noopener noreferrer" aria-label="Open Project UNITE demo" aria-describedby="unite-load">Open demo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+            </div>
+            <p id="unite-load">The live demo may take a minute to start.</p>
           </div>
         </div>
-
-        <div class="stats-bento" role="list" aria-label="Impact statistics">
-          <article class="stat-card stat-card--feature glass-card" role="listitem">
-            <p class="stat-label">Lead Role</p>
-            <p class="stat-value">SSC President</p>
-            <p class="stat-meta">TIP Manila · 2025 to 2026</p>
-          </article>
-
-          <article class="stat-card glass-card" role="listitem">
-            <p class="stat-label">Projects Built</p>
-            <p class="stat-value">11+</p>
-            <p class="stat-meta">Data science, fullstack, and frontend</p>
-          </article>
-
-          <article class="stat-card glass-card" role="listitem">
-            <p class="stat-label">Core Stack</p>
-            <p class="stat-value">ML + Web</p>
-            <p class="stat-meta">Python, YOLOv8, OpenCV, JS</p>
-          </article>
-
-          <article class="stat-card glass-card" role="listitem">
-            <p class="stat-label">Current Focus</p>
-            <p class="stat-value">Computer Vision</p>
-            <p class="stat-meta">Real-time inference and product UX</p>
-          </article>
+      </details>
+      <details data-category="data-science">
+        <summary><span>Match Prediction</span><span>Data Science</span></summary>
+        <div class="archive-content">
+          <img src="/assets/archive/match.png" width="1100" height="800" loading="lazy" decoding="async" alt="Of 35,045 ranked matches, red won 14,181 and blue won 20,857. Seven had no recorded winner.">
+          <div>
+            <p>Which team is more likely to win a ranked League of Legends match? I combined champion picks and team statistics, then compared logistic regression and random forests using five-fold cross-validation.</p>
+            <p class="archive-tools">Python, pandas, scikit-learn</p>
+            <div class="archive-links">
+              <a href="https://github.com/ToxicityRadius/Match-Prediction" target="_blank" rel="noopener noreferrer" aria-label="View source for Match Prediction">View source<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details data-category="frontend">
+        <summary><span>RecipeChecker</span><span>Frontend</span></summary>
+        <div class="archive-content">
+          <img src="/assets/archive/recipe.jpg" width="1100" height="688" loading="lazy" decoding="async" alt="Recipe search with ingredient filters.">
+          <div>
+            <p>Our team built a recipe finder for people cooking with what they have. Users can exclude ingredients and narrow results by serving size, preparation time and cooking time.</p>
+            <p class="archive-tools">HTML, CSS, JavaScript</p>
+            <div class="archive-links">
+              <a href="https://github.com/DBMS-S1/RecipeChecker" target="_blank" rel="noopener noreferrer" aria-label="View source for RecipeChecker">View source<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+              <a href="https://dbms-s1.github.io/RecipeChecker/" target="_blank" rel="noopener noreferrer" aria-label="Visit site for RecipeChecker">Visit site<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details data-category="data-science">
+        <summary><span>NeuralLab</span><span>Data Science</span></summary>
+        <div class="archive-content">
+          <img src="/assets/archive/neural-lab.png" width="1389" height="495" loading="lazy" decoding="async" alt="Training and validation accuracy and loss for the Iris neural network.">
+          <div>
+            <p>I trained neural networks to classify iris flowers and compared how different architectures and learning rates affected performance. I also tested dropout and regularization to limit overfitting.</p>
+            <p class="archive-tools">Python, Jupyter, neural networks</p>
+            <div class="archive-links">
+              <a href="https://github.com/ToxicityRadius/NeuralLab" target="_blank" rel="noopener noreferrer" aria-label="View source for NeuralLab">View source<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details data-category="data-science">
+        <summary><span>Chip</span><span>Data Science</span></summary>
+        <div class="archive-content">
+          <img src="/assets/archive/chip.png" width="773" height="700" loading="lazy" decoding="async" alt="Correlation matrix for five CPU characteristics.">
+          <div>
+            <p>I isolated the CPUs in a semiconductor dataset to study how process size, chip area, transistor count, power and frequency relate to one another.</p>
+            <p class="archive-tools">Python, pandas, Seaborn</p>
+            <div class="archive-links">
+              <a href="https://github.com/ToxicityRadius/Chip" target="_blank" rel="noopener noreferrer" aria-label="View source for Chip">View source<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details data-category="frontend">
+        <summary><span>Portfolio Website</span><span>Frontend</span></summary>
+        <div class="archive-content">
+          <img src="/assets/archive/portfolio.jpg" width="1100" height="688" loading="lazy" decoding="async" alt="Languages and tools in the earlier portfolio design.">
+          <div>
+            <p>My earlier portfolio paired a particle background with scroll animations. Visitors could filter projects and open interactive notebooks directly on the page.</p>
+            <p class="archive-tools">HTML, CSS, JavaScript, GSAP</p>
+            <div class="archive-links">
+              <a href="https://github.com/ToxicityRadius/toxicityradius.github.io" target="_blank" rel="noopener noreferrer" aria-label="View source for Portfolio Website">View source<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details data-category="data-science">
+        <summary><span>Classification</span><span>Data Science</span></summary>
+        <div class="archive-content">
+          <img src="/assets/archive/classification.png" width="3004" height="1811" loading="lazy" decoding="async" alt="Comparison of four classifiers on the Iris dataset.">
+          <div>
+            <p>I compared four ways to identify iris species from flower measurements. Confusion matrices show which species each model mixed up.</p>
+            <p class="archive-tools">Python, scikit-learn, Jupyter</p>
+            <div class="archive-links">
+              <a href="https://github.com/ToxicityRadius/Classification" target="_blank" rel="noopener noreferrer" aria-label="View source for Classification">View source<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details data-category="data-science">
+        <summary><span>Titanic</span><span>Data Science</span></summary>
+        <div class="archive-content">
+          <img src="/assets/archive/titanic.png" width="3569" height="2367" loading="lazy" decoding="async" alt="Passenger features ranked by importance in the survival model.">
+          <div>
+            <p>I tested how a random forest predicted passenger survival on the Titanic. I compared two approaches for the less common outcome, class weighting and synthetic training examples.</p>
+            <p class="archive-tools">Python, scikit-learn, SMOTE</p>
+            <div class="archive-links">
+              <a href="https://github.com/ToxicityRadius/Titanic" target="_blank" rel="noopener noreferrer" aria-label="View source for Titanic">View source<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details data-category="data-science">
+        <summary><span>Ames Home Prices</span><span>Data Science</span></summary>
+        <div class="archive-content">
+          <img src="/assets/archive/neural.png" width="590" height="390" loading="lazy" decoding="async" alt="Scatter plot of garage area against sale price in Ames, Iowa.">
+          <div>
+            <p>I explored how features such as garage area relate to home prices in Ames, Iowa. A linear regression model estimates sale price from the property records.</p>
+            <p class="archive-tools">Python, pandas, linear regression</p>
+            <div class="archive-links">
+              <a href="https://github.com/ToxicityRadius/Neural" target="_blank" rel="noopener noreferrer" aria-label="View source for Ames Home Prices">View source<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details data-category="data-science">
+        <summary><span>Regression Models</span><span>Data Science</span></summary>
+        <div class="archive-content">
+          <img src="/assets/archive/regression.png" width="2971" height="1765" loading="lazy" decoding="async" alt="Actual and predicted house prices in Ames.">
+          <div>
+            <p>I compared linear regression, random forests and gradient boosting on the Ames housing dataset. Plotting predicted prices against actual sales shows where estimates miss the mark.</p>
+            <p class="archive-tools">Python, scikit-learn, Matplotlib</p>
+            <div class="archive-links">
+              <a href="https://github.com/ToxicityRadius/Regression-Models" target="_blank" rel="noopener noreferrer" aria-label="View source for Regression Models">View source<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </details>
+      <button class="archive-more text-link" type="button" hidden>Show all projects</button>
+    </section>
+    <section id="experience" class="profile-paper" tabindex="-1" aria-labelledby="experience-heading">
+      <h2 id="experience-heading">Experience &amp; leadership</h2>
+      <div class="experience-layout">
+        <div class="role-media" hidden></div>
+        <div class="role-history">
+          <details name="leadership" open>
+            <summary>
+              <span class="role-date">April 2025 to Present</span>
+              <span class="role-name">Campus Ambassador Head</span>
+              <span>Globe Digital Thumbprint Program</span>
+            </summary>
+            <p>I lead campus outreach for Globe's Digital Thumbprint Program in Manila. I speak to students about cybersecurity and artificial intelligence in seminars and campaigns to prevent cybercrime.</p>
+            <figure class="speaker-photo">
+              <img src="/assets/profile/globe.jpg" width="2000" height="1333" loading="lazy" decoding="async"
+                alt="Dexter speaking to students during the Globe Digital Thumbprint Program" sizes="(max-width:959px) 92vw, 50vw" srcset="/assets/sizes/globe-480.webp 480w, /assets/sizes/globe-768.webp 768w, /assets/sizes/globe-1100.webp 1100w, /assets/sizes/globe-1600.webp 1600w">
+              <figcaption>Globe Digital Thumbprint Program</figcaption>
+            </figure>
+          </details>
+          <details id="ssc-president" name="leadership">
+            <summary>
+              <span class="role-date">April 2025 to May 2026</span>
+              <span class="role-name">President</span>
+              <span>Supreme Student Council</span>
+            </summary>
+            <p>After serving on the Computer Engineering council, I represented students across the Manila campus in institutional decisions. I led the Supreme Student Council until my term ended in May 2026.</p>
+            <figure class="speaker-photo">
+              <img src="/assets/sizes/ssc-president-1600.webp" width="2048" height="1536" loading="lazy" decoding="async"
+                alt="Dexter speaking at a lectern beside the Philippine flag" sizes="(max-width:759px) 92vw, 44vw" srcset="/assets/sizes/ssc-president-480.webp 480w, /assets/sizes/ssc-president-768.webp 768w, /assets/sizes/ssc-president-1100.webp 1100w, /assets/sizes/ssc-president-1600.webp 1600w" style="aspect-ratio:auto;object-fit:contain;object-position:center">
+              <figcaption>Recipient of the Emerging Leader Award and Citation for Commendable Service.</figcaption>
+            </figure>
+          </details>
+          <details id="community-engagement" name="leadership">
+            <summary>
+              <span class="role-date">June 2024 to May 2026</span>
+              <span class="role-name">Volunteer Member</span>
+              <span>Community Engagement Services Council</span>
+            </summary>
+            <p>I volunteered in the institute’s community outreach programs for nearly two years, continuing through my term as Student Council President. I helped run Robotics Technoshops and spoke at them, volunteered during Brigada Eskwela, and repacked goods for distribution to local barangays during the Christmas season.</p>
+            <figure class="speaker-photo">
+              <img src="/assets/sizes/community-engagement-1600.webp" width="1600" height="1205" loading="lazy" decoding="async"
+                alt="Volunteers standing behind bags of repacked goods" sizes="(max-width:759px) 92vw, 44vw" srcset="/assets/sizes/community-engagement-480.webp 480w, /assets/sizes/community-engagement-768.webp 768w, /assets/sizes/community-engagement-1100.webp 1100w, /assets/sizes/community-engagement-1600.webp 1600w" style="aspect-ratio:auto;object-fit:contain;object-position:center">
+              <figcaption>Supporting local communities through robotics education, Brigada Eskwela, and Christmas outreach.</figcaption>
+            </figure>
+          </details>
+          <details name="leadership" id="vice-mayor">
+            <summary>
+              <span class="role-date">2024 to 2025</span>
+              <span class="role-name">Vice Mayor</span>
+              <span>Computer Engineering Department Student Council</span>
+            </summary>
+            <p>As Vice Mayor, I managed student affairs and coordinated events for Computer Engineering students. I had spent the previous year learning those responsibilities as a mentee.</p>
+            <figure class="speaker-photo">
+              <img src="/assets/sizes/vice-mayor-1600.webp" width="6000" height="4000" loading="lazy" decoding="async"
+                alt="Dexter speaking into a microphone at the T.I.P. lectern" sizes="(max-width:759px) 92vw, 44vw" srcset="/assets/sizes/vice-mayor-480.webp 480w, /assets/sizes/vice-mayor-768.webp 768w, /assets/sizes/vice-mayor-1100.webp 1100w, /assets/sizes/vice-mayor-1600.webp 1600w" style="aspect-ratio:auto;object-fit:contain;object-position:center">
+              <figcaption>Recipient of the Emerging Leader Award and Citation for Commendable Service.</figcaption>
+            </figure>
+          </details>
+          <details name="leadership" id="vice-mayor-mentee" style="scroll-margin-top:clamp(0px,100vw - 759px,30svh)">
+            <summary>
+              <span class="role-date">2023 to 2024</span>
+              <span class="role-name">Vice Mayor Mentee</span>
+              <span style="display:block;margin-top:12px">Computer Engineering Department Student Council</span>
+            </summary>
+            <p>I assisted the vice mayor with student affairs and helped organize events for Computer Engineering students. The following year, I stepped into that role myself.</p>
+            <figure class="speaker-photo">
+              <img src="/assets/sizes/mentee-9479-1600.webp" width="5184" height="3456" loading="lazy" decoding="async"
+                alt="Students gathered around a laptop at a table" sizes="(max-width:759px) 92vw, 44vw" srcset="/assets/sizes/mentee-9479-480.webp 480w, /assets/sizes/mentee-9479-768.webp 768w, /assets/sizes/mentee-9479-1100.webp 1100w, /assets/sizes/mentee-9479-1600.webp 1600w" style="aspect-ratio:auto;object-fit:contain;object-position:center">
+              <figcaption>Computer Engineering</figcaption>
+              <span style="display:block;margin-top:12px">From mentee to vice mayor</span>
+              <small>Department Student Council, 2023 to 2025</small>
+            </figure>
+          </details>
+          <details name="leadership" id="organizational-mentee" style="scroll-margin-top:clamp(0px,100vw - 759px,30svh)">
+            <summary>
+              <span class="role-date">2023 to 2024</span>
+              <span class="role-name">Organizational Mentee</span>
+              <span style="display:block;margin-top:12px">College of Engineering and Architecture Council</span>
+            </summary>
+            <p>I worked with the organizing committee on college events, from planning through event day. I also attended the 9th Youth for Leadership Summit virtually, expanding my understanding of student leadership and organizational management.</p>
+            <figure class="speaker-photo">
+              <img src="/assets/sizes/mentee-9479-1600.webp" width="5184" height="3456" loading="lazy" decoding="async"
+                alt="Students gathered around a laptop at a table" sizes="(max-width:759px) 92vw, 44vw" srcset="/assets/sizes/mentee-9479-480.webp 480w, /assets/sizes/mentee-9479-768.webp 768w, /assets/sizes/mentee-9479-1100.webp 1100w, /assets/sizes/mentee-9479-1600.webp 1600w" style="aspect-ratio:auto;object-fit:contain;object-position:center">
+              <figcaption>Developing leadership and teamwork through college-wide event coordination.</figcaption>
+              <span style="display:block;margin-top:12px">Youth for Leadership Summit</span>
+              <small>October 20, 2023</small>
+            </figure>
+          </details>
         </div>
       </div>
     </section>
-
-    <!-- Projects Section -->
-    <section id="projects" class="section" aria-labelledby="projects-heading">
-      <div class="section-container">
-        <div class="section-header">
-          <p class="section-eyebrow">03 — What I've Built</p>
-          <h2 id="projects-heading" class="section-title">Featured Projects</h2>
-        </div>
-        <div class="project-filters" role="group" aria-label="Project categories">
-          <button class="project-filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All</button>
-          <button class="project-filter-btn" type="button" data-filter="data-science" aria-pressed="false">Data Science</button>
-          <button class="project-filter-btn" type="button" data-filter="frontend" aria-pressed="false">Frontend</button>
-          <button class="project-filter-btn" type="button" data-filter="fullstack" aria-pressed="false">Fullstack</button>
-          <span class="project-filter-count" id="project-filter-count" aria-live="polite">Showing projects</span>
-        </div>
-        <div class="projects-grid">
-          <!-- Coin-Scan — featured DS project -->
-          <div class="project-card project-card--ds glass-card" data-lab-target="Coin-Scan" data-category="data-science">
-            <div class="project-card-accent" style="--project-color:#c678dd;"></div>
-            <div class="project-card-body">
-              <span class="project-number">01 &nbsp;<span class="project-featured-badge">Data Science</span></span>
-              <h3 class="project-title">Coin-Scan</h3>
-              <p class="project-desc">Real-time Philippine coin detector and counter using a YOLOv8 ensemble (nano + small models). Features OpenCV circle detection, size-based auto-calibration, and dual inference — a browser WebAssembly UI and a Python CLI. Classifies ₱1, ₱5, ₱10, ₱20, and arcade tokens with live PHP value totaling.</p>
-              <div class="tech-tags">
-                <span class="tech-tag">YOLOv8</span>
-                <span class="tech-tag">PyTorch</span>
-                <span class="tech-tag">OpenCV</span>
-                <span class="tech-tag">ONNX</span>
-                <span class="tech-tag">Python</span>
-              </div>
+    <section id="skills" aria-labelledby="expertise">
+      <h2 id="expertise">Technical expertise</h2>
+      <div class="skill">
+        <h3>Web Development</h3><p>HTML, CSS, JavaScript, React, Node.js, Express, Django, Sequelize<br><a class="text-link" href="/projects/student-advising-portal/">View Student Advising Portal <span aria-hidden="true">&rarr;</span></a></p>
+      </div>
+      <div class="skill">
+        <h3>Data Science</h3><p>pandas, scikit-learn, Jupyter, Seaborn, Matplotlib, regression, classification, neural networks</p>
+      </div>
+      <div class="skill">
+        <h3>Computer Vision</h3><p>Python, YOLOv8, OpenCV, ONNX Runtime<br><a class="text-link" href="/projects/coin-scan/">View Coin-Scan <span aria-hidden="true">&rarr;</span></a></p>
+      </div>
+      <div class="skill">
+        <h3>Accessibility Testing</h3><p>TypeScript, Playwright, axe-core<br><a class="text-link" href="/projects/formproof/">View FormProof <span aria-hidden="true">&rarr;</span></a></p>
+      </div>
+      <div class="skill">
+        <h3>Document Processing</h3><p>PDF and DOCX text extraction, optical character recognition (OCR)<br><a class="text-link" href="/projects/claimcheck/">View ClaimCheck <span aria-hidden="true">&rarr;</span></a></p>
+      </div>
+      <div class="skill">
+        <h3>Development Tools</h3><p>Git, GitHub Actions, Docker Compose, Jest</p>
+      </div>
+      <div class="skill">
+        <h3>Data and Cloud</h3><p>PostgreSQL, Supabase, Cloudflare, Render</p>
+      </div>
+    </section>
+        <section id="education" class="profile-paper" tabindex="-1" aria-labelledby="education-heading">
+      <div class="education-layout">
+        <h2 id="education-heading">Education</h2>
+        <div class="education-record">
+          <h3>Technological Institute of the Philippines</h3>
+          <p class="education-campus">Manila</p>
+          <div class="education-credentials">
+            <div class="education-credential">
+              <h4>BS Computer Engineering</h4>
+              <p class="education-date">2023 to Present</p>
+              <p class="education-note">Major in Data Science</p>
             </div>
-            <div class="project-card-footer">
-              <a href="https://github.com/ToxicityRadius/Coin-Scan" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> Source Code</a>
-              <button class="project-link project-link--lab" type="button" aria-label="Explore Coin-Scan in the interactive lab"><i class="fa-solid fa-flask-vial" aria-hidden="true"></i> Explore Live</button>
-            </div>
-          </div>
-          <div class="project-card glass-card" data-lab-target="RecipeChecker" data-category="fullstack">
-            <div class="project-card-accent" style="--project-color:#61afef;"></div>
-            <div class="project-card-body">
-              <span class="project-number">02 &nbsp;<span class="project-featured-badge" style="color:#61afef;background:rgba(97,175,239,0.12);">Fullstack</span></span>
-              <h3 class="project-title">RecipeChecker</h3>
-              <p class="project-desc">A fullstack recipe management system built as a group project. Features a relational SQL database backend, normalized schema design, and a Python GUI — covering CRUD operations, search, and user-facing browsing.</p>
-              <div class="tech-tags">
-                <span class="tech-tag">Python</span>
-                <span class="tech-tag">SQL</span>
-                <span class="tech-tag">DBMS</span>
-                <span class="tech-tag">Fullstack</span>
-              </div>
-            </div>
-            <div class="project-card-footer">
-              <a href="https://github.com/DBMS-S1/RecipeChecker" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> Source Code</a>
-              <a href="https://dbms-s1.github.io/RecipeChecker/" class="project-link project-link--live" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Live</a>
-              <button class="project-link project-link--lab" type="button" aria-label="Explore RecipeChecker in the interactive lab"><i class="fa-solid fa-flask-vial" aria-hidden="true"></i> Explore Live</button>
+            <div class="education-credential">
+              <h4>Senior High School, STEM</h4>
+              <p class="education-date">2021 to 2023</p>
+              <p class="education-note">Graduated with honors and received the Best in Research Award.</p>
             </div>
           </div>
-          <div class="project-card glass-card" data-lab-target="Portfolio Website" data-category="frontend">
-            <div class="project-card-accent" style="--project-color:#4895ef;"></div>
-            <div class="project-card-body">
-              <span class="project-number">03</span>
-              <h3 class="project-title">Portfolio Website</h3>
-              <p class="project-desc">A fully custom-designed personal portfolio built from scratch — particle canvas, GSAP scroll animations, glassmorphism cards, and a fully responsive layout with zero dependencies.</p>
-              <div class="tech-tags">
-                <span class="tech-tag">HTML</span>
-                <span class="tech-tag">CSS</span>
-                <span class="tech-tag">JavaScript</span>
-                <span class="tech-tag">GSAP</span>
+          <div class="education-school">
+            <h3>Divine Light Academy Molino</h3>
+            <p class="education-campus">Cavite</p>
+            <div class="education-credentials">
+              <div class="education-credential">
+                <h4>Junior High School</h4>
+                <p class="education-date">2017 to 2021</p>
+                <p class="education-note">Graduated with honors.</p>
               </div>
-            </div>
-            <div class="project-card-footer">
-              <a href="https://github.com/ToxicityRadius/toxicityradius.github.io" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> Source Code</a>
-              <a href="#hero" class="project-link project-link--live"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Live</a>
-            </div>
-          </div>
-          <!-- Match-Prediction -->
-          <div class="project-card glass-card" data-lab-target="Match Prediction" data-category="data-science">
-            <div class="project-card-accent" style="--project-color:#4895ef;"></div>
-            <div class="project-card-body">
-              <span class="project-number">04 &nbsp;<span class="project-featured-badge">Data Science</span></span>
-              <h3 class="project-title">Match Prediction</h3>
-              <p class="project-desc">League of Legends match outcome predictor trained on large-scale ranked game data. Parses champion, item, summoner, and team tables to build ML models that forecast win probability before a match ends.</p>
-              <div class="tech-tags">
-                <span class="tech-tag">Python</span>
-                <span class="tech-tag">Pandas</span>
-                <span class="tech-tag">scikit-learn</span>
-                <span class="tech-tag">ML</span>
-              </div>
-            </div>
-            <div class="project-card-footer">
-              <a href="https://github.com/ToxicityRadius/Match-Prediction" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> Source Code</a>
-              <button class="project-link project-link--lab" type="button" aria-label="Explore Match Prediction in the interactive lab"><i class="fa-solid fa-flask-vial" aria-hidden="true"></i> Explore Live</button>
-            </div>
-          </div>
-          <!-- NeuralLab -->
-          <div class="project-card glass-card" data-lab-target="NeuralLab" data-category="data-science">
-            <div class="project-card-accent" style="--project-color:#c678dd;"></div>
-            <div class="project-card-body">
-              <span class="project-number">05 &nbsp;<span class="project-featured-badge">Data Science</span></span>
-              <h3 class="project-title">NeuralLab</h3>
-              <p class="project-desc">Neural network lab notebook implementing feedforward architectures for multi-class classification on the Iris dataset. Covers forward propagation, backpropagation, and activation function experiments.</p>
-              <div class="tech-tags">
-                <span class="tech-tag">Python</span>
-                <span class="tech-tag">Neural Networks</span>
-                <span class="tech-tag">Jupyter</span>
-              </div>
-            </div>
-            <div class="project-card-footer">
-              <a href="https://github.com/ToxicityRadius/NeuralLab" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> Source Code</a>
-              <button class="project-link project-link--lab" type="button" aria-label="Explore NeuralLab in the interactive lab"><i class="fa-solid fa-flask-vial" aria-hidden="true"></i> Explore Live</button>
-            </div>
-          </div>
-          <!-- Chip -->
-          <div class="project-card glass-card" data-lab-target="Chip" data-category="data-science">
-            <div class="project-card-accent" style="--project-color:#56b6c2;"></div>
-            <div class="project-card-body">
-              <span class="project-number">06 &nbsp;<span class="project-featured-badge">Data Science</span></span>
-              <h3 class="project-title">Chip</h3>
-              <p class="project-desc">Exploratory data analysis on a semiconductor chip dataset. Investigates CPU/GPU performance characteristics, identifies trends across chip generations, and extracts insights through statistical analysis and visualization.</p>
-              <div class="tech-tags">
-                <span class="tech-tag">Python</span>
-                <span class="tech-tag">Pandas</span>
-                <span class="tech-tag">Jupyter</span>
-              </div>
-            </div>
-            <div class="project-card-footer">
-              <a href="https://github.com/ToxicityRadius/Chip" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> Source Code</a>
-              <button class="project-link project-link--lab" type="button" aria-label="Explore Chip in the interactive lab"><i class="fa-solid fa-flask-vial" aria-hidden="true"></i> Explore Live</button>
-            </div>
-          </div>
-          <!-- Neural (Ames linear regression) -->
-          <div class="project-card glass-card" data-lab-target="Neural" data-category="data-science">
-            <div class="project-card-accent" style="--project-color:#e5c07b;"></div>
-            <div class="project-card-body">
-              <span class="project-number">07 &nbsp;<span class="project-featured-badge">Data Science</span></span>
-              <h3 class="project-title">Neural</h3>
-              <p class="project-desc">Linear regression on the Ames Housing dataset for house price prediction. Features feature engineering, model training, and both a Jupyter notebook walkthrough and a standalone Python implementation.</p>
-              <div class="tech-tags">
-                <span class="tech-tag">Python</span>
-                <span class="tech-tag">scikit-learn</span>
-                <span class="tech-tag">Jupyter</span>
-              </div>
-            </div>
-            <div class="project-card-footer">
-              <a href="https://github.com/ToxicityRadius/Neural" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> Source Code</a>
-              <button class="project-link project-link--lab" type="button" aria-label="Explore Neural in the interactive lab"><i class="fa-solid fa-flask-vial" aria-hidden="true"></i> Explore Live</button>
-            </div>
-          </div>
-          <!-- Classification -->
-          <div class="project-card glass-card" data-lab-target="Classification" data-category="data-science">
-            <div class="project-card-accent" style="--project-color:#98c379;"></div>
-            <div class="project-card-body">
-              <span class="project-number">08 &nbsp;<span class="project-featured-badge">Data Science</span></span>
-              <h3 class="project-title">Classification</h3>
-              <p class="project-desc">Multi-model classification study on the Iris dataset. Benchmarks Decision Tree, K-Nearest Neighbors, Logistic Regression, and Random Forest classifiers — with confusion matrices and accuracy comparisons.</p>
-              <div class="tech-tags">
-                <span class="tech-tag">Python</span>
-                <span class="tech-tag">scikit-learn</span>
-                <span class="tech-tag">Jupyter</span>
-              </div>
-            </div>
-            <div class="project-card-footer">
-              <a href="https://github.com/ToxicityRadius/Classification" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> Source Code</a>
-              <button class="project-link project-link--lab" type="button" aria-label="Explore Classification in the interactive lab"><i class="fa-solid fa-flask-vial" aria-hidden="true"></i> Explore Live</button>
-            </div>
-          </div>
-          <!-- Titanic -->
-          <div class="project-card glass-card" data-lab-target="Titanic" data-category="data-science">
-            <div class="project-card-accent" style="--project-color:#61afef;"></div>
-            <div class="project-card-body">
-              <span class="project-number">09 &nbsp;<span class="project-featured-badge">Data Science</span></span>
-              <h3 class="project-title">Titanic</h3>
-              <p class="project-desc">Kaggle Titanic survival prediction challenge. Performs EDA on passenger demographics, engineers features, and trains classification models — visualized through feature importance and model comparison plots.</p>
-              <div class="tech-tags">
-                <span class="tech-tag">Python</span>
-                <span class="tech-tag">Pandas</span>
-                <span class="tech-tag">scikit-learn</span>
-                <span class="tech-tag">Jupyter</span>
-              </div>
-            </div>
-            <div class="project-card-footer">
-              <a href="https://github.com/ToxicityRadius/Titanic" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> Source Code</a>
-              <button class="project-link project-link--lab" type="button" aria-label="Explore Titanic in the interactive lab"><i class="fa-solid fa-flask-vial" aria-hidden="true"></i> Explore Live</button>
-            </div>
-          </div>
-          <!-- Regression-Models -->
-          <div class="project-card glass-card" data-lab-target="Regression Models" data-category="data-science">
-            <div class="project-card-accent" style="--project-color:#d19a66;"></div>
-            <div class="project-card-body">
-              <span class="project-number">10 &nbsp;<span class="project-featured-badge">Data Science</span></span>
-              <h3 class="project-title">Regression Models</h3>
-              <p class="project-desc">House price regression on the Ames Housing dataset. Compares multiple regression models with actual vs. predicted plots, sale price log-transformation analysis, and comprehensive error metrics.</p>
-              <div class="tech-tags">
-                <span class="tech-tag">Python</span>
-                <span class="tech-tag">scikit-learn</span>
-                <span class="tech-tag">NumPy</span>
-              </div>
-            </div>
-            <div class="project-card-footer">
-              <a href="https://github.com/ToxicityRadius/Regression-Models" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> Source Code</a>
-              <button class="project-link project-link--lab" type="button" aria-label="Explore Regression Models in the interactive lab"><i class="fa-solid fa-flask-vial" aria-hidden="true"></i> Explore Live</button>
-            </div>
-          </div>
-          <!-- Project UNITE -->
-          <div class="project-card glass-card" data-lab-target="Project UNITE" data-category="frontend,fullstack">
-            <div class="project-card-accent" style="--project-color:#4895ef;"></div>
-            <div class="project-card-body">
-              <span class="project-number">11 &nbsp;<span class="project-featured-badge" style="color:#9cc9ff;background:rgba(72,149,239,0.14);border-color:rgba(72,149,239,0.32);">Fullstack</span></span>
-              <h3 class="project-title">Project UNITE</h3>
-              <p class="project-desc">A deployed fullstack web application built with a Django backend and a clean, product-style frontend experience. Designed for accessible interface patterns and a practical real-world deployment workflow.</p>
-              <div class="tech-tags">
-                <span class="tech-tag">Django</span>
-                <span class="tech-tag">HTML</span>
-                <span class="tech-tag">CSS</span>
-                <span class="tech-tag">JavaScript</span>
-                <span class="tech-tag">Fullstack</span>
-              </div>
-            </div>
-            <div class="project-card-footer">
-              <a href="https://github.com/ToxicityRadius/Project-Unite" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> Source Code</a>
-              <a href="https://project-unite.onrender.com" class="project-link project-link--live" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Live</a>
-              <button class="project-link project-link--lab" type="button" aria-label="Explore Project UNITE in the interactive lab"><i class="fa-solid fa-flask-vial" aria-hidden="true"></i> Explore Live</button>
-            </div>
-          </div>
-          <div class="project-card project-card--cta glass-card" data-category="other">
-            <div class="project-cta-inner">
-              <div class="project-cta-icon"><i class="fa-brands fa-github" aria-hidden="true"></i></div>
-              <h3 class="project-cta-title">More on GitHub</h3>
-              <p class="project-cta-desc">Explore all my repositories, contributions, and ongoing experiments on GitHub.</p>
-              <a href="https://github.com/ToxicityRadius" class="btn-primary" target="_blank" rel="noopener noreferrer">View Profile <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-            </div>
-          </div>
-        </div>
-
-        <div class="lab-divider">
-          <h3 class="lab-divider-title">Explore Live</h3>
-          <p class="lab-divider-desc">Interact with selected projects — browse notebooks, live apps, and repos below.</p>
-        </div>
-
-        <div class="lab-layout">
-          <aside class="lab-list glass-card" aria-label="Project selector">
-            <button
-              class="lab-item is-active"
-              type="button"
-              aria-pressed="true"
-              aria-controls="lab-frame-shell"
-              data-label="Data Science"
-              data-title="Coin-Scan"
-              data-desc="Real-time Philippine coin detector and counter using a YOLOv8 ensemble (nano + small models). Features OpenCV circle detection, size-based auto-calibration, and dual inference with browser WebAssembly UI and Python CLI. Classifies ₱1, ₱5, ₱10, ₱20, and arcade tokens."
-              data-stack="YOLOv8,PyTorch,OpenCV,ONNX,Python"
-              data-embed="https://github.com/ToxicityRadius/Coin-Scan"
-              data-repo="https://github.com/ToxicityRadius/Coin-Scan"
-              data-secondary="https://github.com/ToxicityRadius/Coin-Scan"
-              data-secondary-label="Open Repository"
-            >
-              <span class="lab-item-title">Coin-Scan</span>
-              <span class="lab-item-meta">YOLOv8 detector</span>
-            </button>
-
-            <button
-              class="lab-item"
-              type="button"
-              aria-pressed="false"
-              aria-controls="lab-frame-shell"
-              data-label="Data Science"
-              data-title="NeuralLab"
-              data-desc="Neural network lab notebook with feedforward modeling and Iris classification experiments."
-              data-stack="Python,Jupyter,Neural Networks"
-              data-embed="https://nbviewer.org/github/ToxicityRadius/NeuralLab/blob/main/Lab3_Neural_Networks.ipynb"
-              data-repo="https://github.com/ToxicityRadius/NeuralLab"
-              data-secondary="https://nbviewer.org/github/ToxicityRadius/NeuralLab/blob/main/Lab3_Neural_Networks.ipynb"
-              data-secondary-label="Open Notebook"
-            >
-              <span class="lab-item-title">NeuralLab</span>
-              <span class="lab-item-meta">Iris NN notebook</span>
-            </button>
-
-            <button
-              class="lab-item"
-              type="button"
-              aria-pressed="false"
-              aria-controls="lab-frame-shell"
-              data-label="Data Science"
-              data-title="Classification"
-              data-desc="Classifier benchmark on Iris dataset comparing Decision Tree, KNN, Logistic Regression, and Random Forest."
-              data-stack="Python,scikit-learn,Jupyter"
-              data-embed="https://nbviewer.org/github/ToxicityRadius/Classification/blob/main/iris.ipynb"
-              data-repo="https://github.com/ToxicityRadius/Classification"
-              data-secondary="https://nbviewer.org/github/ToxicityRadius/Classification/blob/main/iris.ipynb"
-              data-secondary-label="Open Notebook"
-            >
-              <span class="lab-item-title">Classification</span>
-              <span class="lab-item-meta">Model benchmark</span>
-            </button>
-
-            <button
-              class="lab-item"
-              type="button"
-              aria-pressed="false"
-              aria-controls="lab-frame-shell"
-              data-label="Data Science"
-              data-title="Titanic"
-              data-desc="Titanic survival prediction workflow with EDA, feature engineering, and model performance analysis."
-              data-stack="Python,Pandas,scikit-learn"
-              data-embed="https://nbviewer.org/github/ToxicityRadius/Titanic/blob/main/Titanic.ipynb"
-              data-repo="https://github.com/ToxicityRadius/Titanic"
-              data-secondary="https://nbviewer.org/github/ToxicityRadius/Titanic/blob/main/Titanic.ipynb"
-              data-secondary-label="Open Notebook"
-            >
-              <span class="lab-item-title">Titanic</span>
-              <span class="lab-item-meta">Kaggle workflow</span>
-            </button>
-
-            <button
-              class="lab-item"
-              type="button"
-              aria-pressed="false"
-              aria-controls="lab-frame-shell"
-              data-label="Fullstack"
-              data-title="RecipeChecker"
-              data-desc="A fullstack recipe management system using SQL backend logic and a Python client app for CRUD and search workflows."
-              data-stack="Python,SQL,DBMS"
-              data-embed="https://dbms-s1.github.io/RecipeChecker/"
-              data-repo="https://github.com/DBMS-S1/RecipeChecker"
-              data-secondary="https://dbms-s1.github.io/RecipeChecker/"
-              data-secondary-label="Open Live Site"
-            >
-              <span class="lab-item-title">RecipeChecker</span>
-              <span class="lab-item-meta">Fullstack DBMS app</span>
-            </button>
-
-            <button
-              class="lab-item"
-              type="button"
-              aria-pressed="false"
-              aria-controls="lab-frame-shell"
-              data-label="Fullstack"
-              data-title="Project UNITE"
-              data-desc="Web platform for Project UNITE built with Django on the backend and a focused product-style frontend, deployed on Render."
-              data-stack="Django,HTML,CSS,JavaScript,Fullstack"
-              data-embed="https://project-unite.onrender.com"
-              data-repo="https://github.com/ToxicityRadius/Project-Unite"
-              data-secondary="https://project-unite.onrender.com"
-              data-secondary-label="Open Live Site"
-            >
-              <span class="lab-item-title">Project UNITE</span>
-              <span class="lab-item-meta">Render deployment</span>
-            </button>
-
-            <button
-              class="lab-item"
-              type="button"
-              aria-pressed="false"
-              aria-controls="lab-frame-shell"
-              data-label="Data Science"
-              data-title="Match Prediction"
-              data-desc="League of Legends match outcome predictor trained on large-scale ranked game data. Parses champion, item, summoner, and team tables to build ML models that forecast win probability before a match ends."
-              data-stack="Python,Pandas,scikit-learn,ML"
-              data-embed=""
-              data-repo="https://github.com/ToxicityRadius/Match-Prediction"
-              data-secondary="https://github.com/ToxicityRadius/Match-Prediction"
-              data-secondary-label="Open Repository"
-            >
-              <span class="lab-item-title">Match Prediction</span>
-              <span class="lab-item-meta">LoL ML predictor</span>
-            </button>
-
-            <button
-              class="lab-item"
-              type="button"
-              aria-pressed="false"
-              aria-controls="lab-frame-shell"
-              data-label="Data Science"
-              data-title="Chip"
-              data-desc="Exploratory data analysis on a semiconductor chip dataset. Investigates CPU/GPU performance characteristics, identifies trends across chip generations, and extracts insights through statistical analysis and visualization."
-              data-stack="Python,Pandas,Jupyter"
-              data-embed=""
-              data-repo="https://github.com/ToxicityRadius/Chip"
-              data-secondary="https://github.com/ToxicityRadius/Chip"
-              data-secondary-label="Open Repository"
-            >
-              <span class="lab-item-title">Chip</span>
-              <span class="lab-item-meta">Semiconductor EDA</span>
-            </button>
-
-            <button
-              class="lab-item"
-              type="button"
-              aria-pressed="false"
-              aria-controls="lab-frame-shell"
-              data-label="Data Science"
-              data-title="Neural"
-              data-desc="Linear regression on the Ames Housing dataset for house price prediction. Features feature engineering, model training, and both a Jupyter notebook walkthrough and a standalone Python implementation."
-              data-stack="Python,scikit-learn,Jupyter"
-              data-embed=""
-              data-repo="https://github.com/ToxicityRadius/Neural"
-              data-secondary="https://github.com/ToxicityRadius/Neural"
-              data-secondary-label="Open Repository"
-            >
-              <span class="lab-item-title">Neural</span>
-              <span class="lab-item-meta">Housing regression</span>
-            </button>
-
-            <button
-              class="lab-item"
-              type="button"
-              aria-pressed="false"
-              aria-controls="lab-frame-shell"
-              data-label="Data Science"
-              data-title="Regression Models"
-              data-desc="House price regression on the Ames Housing dataset. Compares multiple regression models with actual vs. predicted plots, sale price log-transformation analysis, and comprehensive error metrics."
-              data-stack="Python,scikit-learn,NumPy"
-              data-embed=""
-              data-repo="https://github.com/ToxicityRadius/Regression-Models"
-              data-secondary="https://github.com/ToxicityRadius/Regression-Models"
-              data-secondary-label="Open Repository"
-            >
-              <span class="lab-item-title">Regression Models</span>
-              <span class="lab-item-meta">Ames Housing benchmark</span>
-            </button>
-
-          </aside>
-
-          <div class="lab-view glass-card">
-            <div class="lab-meta" aria-live="polite">
-              <span class="lab-badge" id="lab-badge">Data Science</span>
-              <h3 class="lab-title" id="lab-title">Coin-Scan</h3>
-              <p class="lab-desc" id="lab-desc">Real-time Philippine coin detector and counter using a YOLOv8 ensemble (nano + small models). Features OpenCV circle detection, size-based auto-calibration, and dual inference with browser WebAssembly UI and Python CLI. Classifies ₱1, ₱5, ₱10, ₱20, and arcade tokens.</p>
-              <div class="lab-stack" id="lab-stack"></div>
-            </div>
-
-            <div class="lab-frame-shell" id="lab-frame-shell">
-              <iframe id="lab-embed" title="Project preview" loading="lazy" referrerpolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin"></iframe>
-              <div class="lab-fallback" id="lab-fallback" hidden>
-                <div class="lab-fallback-icon"><i class="fa-solid fa-flask-vial" aria-hidden="true"></i></div>
-                <h4>Interactive Preview Unavailable</h4>
-                <p>This project cannot be embedded directly here due to external site restrictions. Use the links below to open it in a new tab.</p>
-              </div>
-            </div>
-
-            <div class="lab-actions">
-              <a id="lab-repo-link" class="btn-primary" href="https://github.com/ToxicityRadius/Coin-Scan" target="_blank" rel="noopener noreferrer">
-                <i class="fa-brands fa-github" aria-hidden="true"></i> Open Repo
-              </a>
-              <a id="lab-secondary-link" class="btn-secondary" href="https://github.com/ToxicityRadius/Coin-Scan" target="_blank" rel="noopener noreferrer">
-                Open Repository <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-              </a>
             </div>
           </div>
         </div>
       </div>
     </section>
-
-    <!-- Experience Section -->
-    <section id="experience" class="section" aria-labelledby="experience-heading">
-      <div class="section-container">
-        <div class="section-header">
-          <p class="section-eyebrow">04 — Leadership &amp; Involvement</p>
-          <h2 id="experience-heading" class="section-title">Leadership &amp; Roles</h2>
-        </div>
-        <div class="exp-grid">
-          <div class="exp-card exp-card--featured glass-card">
-            <div class="exp-card-period">2025 — 2026</div>
-            <div class="exp-card-icon"><i class="fa-solid fa-star" aria-hidden="true"></i></div>
-            <h3 class="exp-card-role">President</h3>
-            <p class="exp-card-org">Supreme Student Council</p>
-            <p class="exp-card-school">Technological Institute of the Philippines — Manila</p>
-          </div>
-          <div class="exp-card exp-card--featured exp-card--globe glass-card">
-            <div class="exp-card-period">April 2025 — Present</div>
-            <div class="exp-card-icon"><i class="fa-solid fa-globe" aria-hidden="true"></i></div>
-            <h3 class="exp-card-role">Campus Ambassador Head</h3>
-            <p class="exp-card-org">Globe Digital Thumbprint Program</p>
-            <p class="exp-card-school">Technological Institute of the Philippines — Manila</p>
-          </div>
-          <div class="exp-card glass-card">
-            <div class="exp-card-period">2024 — 2025</div>
-            <div class="exp-card-icon"><i class="fa-solid fa-people-group" aria-hidden="true"></i></div>
-            <h3 class="exp-card-role">Vice-Mayor</h3>
-            <p class="exp-card-org">CPE Dept. Student Council (CPE-DSC)</p>
-            <p class="exp-card-school">Technological Institute of the Philippines — Manila</p>
-          </div>
-          <div class="exp-card glass-card">
-            <div class="exp-card-period">2024 — 2025</div>
-            <div class="exp-card-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
-            <h3 class="exp-card-role">Member</h3>
-            <p class="exp-card-org">Community Engagement Services Committee (CESC)</p>
-            <p class="exp-card-school">Technological Institute of the Philippines — Manila</p>
-          </div>
-          <div class="exp-card glass-card">
-            <div class="exp-card-period">2023 — 2024</div>
-            <div class="exp-card-icon"><i class="fa-solid fa-seedling" aria-hidden="true"></i></div>
-            <h3 class="exp-card-role">Vice-Mayor Mentee</h3>
-            <p class="exp-card-org">CPE Dept. Student Council (CPE-DSC)</p>
-            <p class="exp-card-school">Technological Institute of the Philippines — Manila</p>
-          </div>
-          <div class="exp-card glass-card">
-            <div class="exp-card-period">2023 — 2024</div>
-            <div class="exp-card-icon"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></div>
-            <h3 class="exp-card-role">Organizational Mentee</h3>
-            <p class="exp-card-org">College of Engineering &amp; Architecture Council (CEA-C)</p>
-            <p class="exp-card-school">Technological Institute of the Philippines — Manila</p>
-          </div>
-        </div>
+    <section id="contact" tabindex="-1" aria-labelledby="contact-title">
+      <h2 id="contact-title">Get in touch</h2>
+      <a class="email" href="mailto:dexteraic001@gmail.com" data-hint="Write an email">dexteraic001@gmail.com</a>
+      <div class="keys" role="group" aria-label="Contact shortcuts">
+          <a class="key" href="mailto:dexteraic001@gmail.com" data-shortcut="M" aria-keyshortcuts="M">
+            <span class="well" aria-hidden="true"><span class="face"><span class="letter">M</span>
+              <svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
+            </span></span>
+            Email
+          </a>
+          <a class="key" href="https://www.linkedin.com/in/dexter-aic-soriano-382063335/" target="_blank" rel="noopener" data-shortcut="L" aria-keyshortcuts="L">
+            <span class="well" aria-hidden="true"><span class="face"><span class="letter">L</span>
+              <svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M4 2h16q2 0 2 2v16q0 2-2 2H4q-2 0-2-2V4q0-2 2-2Zm2.55 3a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4ZM5.1 9.7V19H8V9.7Zm4.8 0V19h2.9v-4.6c0-1.45.45-2.37 1.8-2.37s1.56 1.07 1.56 2.42V19h2.9v-5.17c0-2.63-.67-4.38-3.45-4.38-1.44 0-2.39.76-2.91 1.55V9.7Z"/></svg>
+            </span></span>
+            LinkedIn
+          </a>
+          <a class="key" href="https://github.com/ToxicityRadius" target="_blank" rel="noopener" data-shortcut="G" aria-keyshortcuts="G">
+            <span class="well" aria-hidden="true"><span class="face"><span class="letter">G</span>
+              <svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1.3a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.07c-3.06.66-3.7-1.3-3.7-1.3-.5-1.26-1.22-1.6-1.22-1.6-1-.68.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.58 1.2 3.2.91.1-.71.38-1.2.7-1.48-2.44-.28-5-1.22-5-5.44 0-1.2.42-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .93-.29 3.03 1.13a10.5 10.5 0 0 1 5.5 0c2.1-1.42 3.02-1.13 3.02-1.13.61 1.51.23 2.63.12 2.91.71.77 1.13 1.75 1.13 2.95 0 4.23-2.57 5.16-5.02 5.43.4.35.75 1.01.75 2.04v3.05c0 .29.2.64.76.53A11 11 0 0 0 12 1.3Z"/></svg>
+            </span></span>
+            GitHub
+          </a>
+          <a class="key" href="/Dexter_Soriano_Public.pdf" data-cv data-shortcut="R" aria-keyshortcuts="R">
+            <span class="well" aria-hidden="true"><span class="face"><span class="letter">R</span>
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z M14 2v6h6 M8 12h8 M8 16h6"/></svg>
+            </span></span>
+            Résumé
+          </a>
+          <button class="key" type="button" data-shortcut="C" aria-keyshortcuts="C">
+            <span class="well" aria-hidden="true"><span class="face"><span class="letter">C</span>
+              <svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15.5 5.5A2.5 2.5 0 0 0 13 3H5.5A2.5 2.5 0 0 0 3 5.5V13a2.5 2.5 0 0 0 2.5 2.5"/></svg>
+            </span></span>
+            Copy Email
+          </button>
+      </div>
+      <p role="status" class="status"></p>
+      <div class="contact-bottom">
+        <label><input id="shortcuts" type="checkbox" checked> Keyboard shortcuts</label>
+        <a href="#top">Back to top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></a>
       </div>
     </section>
-
-    <!-- Honors & Awards Section -->
-    <section id="certifications" class="section" aria-labelledby="cert-heading">
-      <div class="section-container">
-        <div class="section-header">
-          <p class="section-eyebrow">05 — Credentials</p>
-          <h2 id="cert-heading" class="section-title">Honors &amp; Awards</h2>
-        </div>
-        <div class="cert-grid">
-          <div class="cert-card glass-card">
-            <div class="cert-icon"><i class="fa-solid fa-star" aria-hidden="true"></i></div>
-            <div class="cert-body">
-              <span class="cert-issuer">CPE-DSC — Vice Mayor</span>
-              <h3 class="cert-title">Citation for Commendable Service</h3>
-              <p class="cert-meta">Academic Year 2024–2025</p>
-            </div>
-          </div>
-          <div class="cert-card glass-card">
-            <div class="cert-icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></div>
-            <div class="cert-body">
-              <span class="cert-issuer">CPE-DSC — Vice Mayor</span>
-              <h3 class="cert-title">Emerging Leader Award</h3>
-              <p class="cert-meta">Academic Year 2024–2025</p>
-            </div>
-          </div>
-          <div class="cert-card glass-card">
-            <div class="cert-icon"><i class="fa-solid fa-trophy" aria-hidden="true"></i></div>
-            <div class="cert-body">
-              <span class="cert-issuer">TIP Manila — Senior High</span>
-              <h3 class="cert-title">Best in Research Award</h3>
-              <p class="cert-meta">Overall — Academic Year 2022-2023</p>
-            </div>
-          </div>
-          <div class="cert-card glass-card">
-            <div class="cert-icon"><i class="fa-solid fa-medal" aria-hidden="true"></i></div>
-            <div class="cert-body">
-              <span class="cert-issuer">TIP Manila — Senior High</span>
-              <h3 class="cert-title">Graduated with Honors</h3>
-              <p class="cert-meta">GA: 95.19 (Gr. 11) <br> GA: 92 (Gr. 12)</p>
-            </div>
-          </div>
-          <div class="cert-card glass-card">
-            <div class="cert-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></div>
-            <div class="cert-body">
-              <span class="cert-issuer">Divine Light Academy — Junior High</span>
-              <h3 class="cert-title">Graduated with High Honors</h3>
-              <p class="cert-meta">Academic Year 2020-2021</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- GitHub Activity Section -->
-    <section id="github-stats" class="section" aria-labelledby="github-heading">
-      <div class="section-container">
-        <div class="section-header">
-          <p class="section-eyebrow">06 — Open Source</p>
-          <h2 id="github-heading" class="section-title">GitHub Activity</h2>
-        </div>
-        <div class="github-stats-wrap">
-          <div class="github-profile-card glass-card">
-            <div class="github-profile-header">
-              <img id="github-avatar" src="https://github.com/ToxicityRadius.png" alt="GitHub avatar" class="github-avatar" width="64" height="64" loading="lazy" />
-              <div>
-                <p class="github-name">Dexter Soriano</p>
-                <a href="https://github.com/ToxicityRadius" class="github-profile-link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> @ToxicityRadius</a>
-              </div>
-            </div>
-            <div class="github-stat-row">
-              <div class="github-stat-item">
-                <span class="github-stat-value" id="gh-repos">—</span>
-                <span class="github-stat-label">Repos</span>
-              </div>
-              <div class="github-stat-item">
-                <span class="github-stat-value" id="gh-stars">—</span>
-                <span class="github-stat-label">Stars</span>
-              </div>
-              <div class="github-stat-item">
-                <span class="github-stat-value" id="gh-followers">—</span>
-                <span class="github-stat-label">Followers</span>
-              </div>
-            </div>
-          </div>
-          <div class="github-langs-card glass-card">
-            <h3 class="github-langs-title">Top Languages</h3>
-            <div class="github-langs-list" id="gh-langs">
-              <p style="font-size:0.83rem;color:var(--text-tertiary)">Loading...</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
   </main>
-
-  <!-- Footer / Contact -->
-  <footer id="contact">
-    <div class="footer-container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <a href="#hero" class="footer-logo">Dexter Soriano</a>
-          <p class="footer-bio">A passionate computer engineering student and aspiring developer dedicated to creating innovative web solutions. With a strong foundation in programming and leadership experience, who aims to make a positive impact through technology and continuous learning.</p>
-        </div>
-        <div class="footer-contacts">
-          <h4 class="footer-section-title">Contacts</h4>
-          <ul class="footer-contact-list" role="list">
-            <li>
-              <i class="fa-solid fa-phone" aria-hidden="true"></i>
-              <a href="tel:+639063472264">+63 906 347 2264</a>
-            </li>
-            <li>
-              <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-              <a href="mailto:mdasoriano01@tip.edu.ph">mdasoriano01@tip.edu.ph</a>
-            </li>
-            <li>
-              <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-              <span>Suntrust Parkview, Manila</span>
-            </li>
-          </ul>
-        </div>
-        <div class="footer-social">
-          <h4 class="footer-section-title">Social</h4>
-          <div class="footer-social-links">
-            <a href="https://www.facebook.com/sdexteraic/" class="footer-social-link" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
-            <a href="https://www.instagram.com/dexteraz23/" class="footer-social-link" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
-            <a href="https://github.com/ToxicityRadius" class="footer-social-link" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
-            <a href="https://www.linkedin.com/in/dexter-aic-soriano-382063335/" class="footer-social-link" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a>
-          </div>
-          <p class="footer-social-note">Connect with me to stay updated on my latest projects and insights.</p>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <p>© Copyright <span id="current-year">2026</span> Dexter Soriano. All rights reserved.</p>
-        <ul class="footer-bottom-links" role="list">
-          <li><a href="#about">About</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-      </div>
+  <dialog id="cv-viewer" aria-label="Dexter Soriano CV">
+    <div class="cv-toolbar">
+      <h2 id="cv-title">Dexter Soriano <span> / CV</span></h2>
+      <a href="/Dexter_Soriano_Public.pdf" target="_blank" rel="noopener" aria-label="Open PDF in new tab">Open PDF <span aria-hidden="true">↗</span></a>
+      <a href="/Dexter_Soriano_Public.pdf" download class="cv-download" aria-label="Download PDF">Download<span> PDF</span></a>
+      <form method="dialog"><button aria-label="Close CV" autofocus>&times;</button></form>
     </div>
-  </footer>
-
-  <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">
-    <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
-  </button>
-
-  <script src="script.js"></script>
+    <div class="cv-content"></div>
+    <section class="cv-reading" tabindex="0" aria-label="Résumé text" hidden><p><strong>DEXTER AIC SORIANO</strong><br>COMPUTER ENGINEERING<br>Technological Institute of the Philippines - Manila<br>Email Address: dexteraic001@gmail.com</p><h3>CAREER OBJECTIVE</h3><p>I am a Computer Engineering student with an interest in technology, problem-solving, and collaboration. I am seeking an internship where I can contribute to meaningful projects, help improve existing processes, and develop my professional skills through hands-on experience.</p><h3>DESIGN PROJECTS COMPLETED/ RESEARCHES</h3><p><strong>FormProof</strong><br>Created a TypeScript command-line tool that uses Playwright and axe-core to trace web accessibility issues to likely source files. Added human approval for AI-assisted repairs, automated rescans and regression tests.</p><p><strong>ClaimCheck</strong><br>Built a document-review app using React, TypeScript, Cloudflare APIs, and private Supabase storage. Implemented PDF, DOCX, and image text extraction, browser-based OCR, and source-passage retrieval, with review history, human notes, and PDF/JSON report exports.</p><p><strong>Student Advising Portal</strong><br>Co-developed a full-stack academic advising platform for students, advisers, program chairs and administrators using React, Express and PostgreSQL. Contributed to automated study plans, prerequisite checks, student records and course demand forecasting.</p><p><strong>Coin-Scan</strong><br>Developed a real-time Philippine coin detector using Python, YOLOv8 and OpenCV, piloted on 20-peso coins. Implemented browser-based inference with ONNX Runtime and a Python workflow for detecting coins from camera images.</p><p><strong>LikhAsin</strong><br>Co-designed an open-pan salt cooker that automatically feeds rice husks into the furnace and monitors its temperature.</p><h3>KNOWLEDGE, SKILLS AND ATTITUDE</h3><h4>Knowledge</h4><ul><li>Knowledge of student governance covers student representation and council operations.</li><li>Organizational knowledge includes event planning and committee coordination.</li><li>Community engagement knowledge covers outreach programs and volunteer activities.</li><li>Digital safety knowledge includes cybersecurity awareness and cybercrime prevention.</li></ul><h4>Skills</h4><ul><li>Programming languages include Python, TypeScript, JavaScript and SQL.</li><li>Web development skills include HTML, CSS, React, Node.js, Express.js and Django.</li><li>Data science and machine learning tools include pandas, NumPy, scikit-learn, PyTorch, YOLOv8, OpenCV and ONNX.</li><li>Database skills include relational database design, PostgreSQL and Supabase.</li><li>Development and testing tools include Git, GitHub Actions, Docker, Playwright, Jest and axe-core.</li><li>Embedded systems skills include programming ESP32 devices with Arduino.</li></ul><h4>Attitude</h4><ul><li>Constructive feedback guides continuous learning and improvement.</li><li>Accountability guides the completion of assigned tasks.</li><li>Professional conduct prioritizes confidentiality and responsible information handling.</li><li>Collaboration supports effective problem-solving and shared team goals.</li></ul><h3>LEADERSHIP ACTIVITIES</h3><h4>Campus Ambassador Head - Globe Digital Thumbprint Program</h4><div>Technological Institute of the Philippines - Manila (2025 - Present)</div><div>Serve as a resource speaker for cybersecurity and AI seminars and campaigns against cybercrime.</div><h4>President - Supreme Student Council, Technological Institute of the Philippines - Manila (April 2025 - May 2026)</h4><div>Represented the student body in institutional decisions and led university-wide student governance.</div><h4>Vice-Mayor - Computer Engineering Department Student Council</h4><div>Technological Institute of the Philippines - Manila (2024 - 2025)</div><div>Managed department-level student affairs and coordinated engineering events.</div><h4>Organizational Mentee - College of Engineering and Architecture Council (2023 - 2024)</h4><div>Supported the Organizational Committee in coordinating and carrying out council events.</div><h4>Vice Mayor Mentee - Computer Engineering Department Student Council</h4><div>Technological Institute of the Philippines - Manila (2023 - 2024)</div><div>Assisted the Vice Mayor with department-level student affairs and event coordination.</div><h3>SEMINARS AND TRAININGS ATTENDED</h3><p><strong>Robotics Technoshop 4.0</strong><br>Edustria High School by FEU and Technological Institute of the Philippines<br>November 23, 2025</p><p><strong>Leadership Convergence (LeadCon) 2025</strong><br>Technological Institute of the Philippines - Manila, Arlegui Campus<br>October 20, 2025</p><p><strong>Elective Seminar: Pathways to Your Future</strong><br>Technological Institute of the Philippines - Manila<br>November 29, 2024</p><p><strong>Leadership Convergence (LeadCon) 2024</strong><br>Camp Benjamin, Alfonso, Cavite<br>October 03, 2024</p><p><strong>9th Youth for Leadership Summit (Y4LS)</strong><br>The John Clements Hub, 14th Floor LKG Tower, 6801 Ayala Avenue, Makati City<br>October 20, 2023</p><h3>EXTRA AND CO-CURRICULAR ENGAGEMENT AND VOLUNTEER WORK</h3><p><strong>Community Engagement Services Council</strong><br>Member<br>June 01, 2024 - May 01, 2026</p><h3>OTHER SKILLS</h3><ul><li>Typing Speed: 130 words per minute</li><li>Social Media Management</li><li>Customer Service or Peer Support Experience</li><li>Quick Adaptation to New Software and Tasks</li><li>Communication in English and Filipino</li></ul></section>
+    <div class="cv-pager" role="group" aria-label="CV pages">
+      <button class="cv-mode" type="button">Read text</button>
+      <button type="button" data-page="-1" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <output aria-live="polite">Page 1 of 2</output>
+      <button type="button" data-page="1" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="cv-scale"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="zoom-plus" d="M10 7v6"/></svg><span>Zoom in</span></button>
+    </div>
+    <template id="cv-pages">
+      <div class="cv-pages" tabindex="0" role="region" aria-label="CV preview. Open the PDF for selectable text.">
+        <button class="cv-zoom" aria-label="Zoom CV pages" aria-pressed="false">
+          <img src="/public-page-1.webp" width="1428" height="1848" alt="CV page 1 of 2. Career objective, projects and skills.">
+          <img src="/public-page-2.webp" width="1428" height="1848" alt="CV page 2 of 2. Leadership, training, volunteer work and other skills.">
+        </button>
+      </div>
+    </template>
+  </dialog>
 </body>
 </html>

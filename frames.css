@@ -1,0 +1,105 @@
+/* Keep the native fragment target at the frame boundary. Reserve space
+   for the fixed header even when it slides back in during an upward scroll. */
+#work, .features .feature {
+  scroll-margin-top: calc(-1 * var(--nav));
+  min-height: 100svh;
+  padding-block: calc(var(--nav) + 2svh) clamp(24px, 6svh, 80px);
+  align-content: center;
+}
+#work {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 56%;
+  column-gap:6.5%;
+  align-items:center;
+}
+#work { border-top:0; row-gap:clamp(24px,4svh,56px) }
+#work .work-head { display:contents }
+#projects-heading {
+  grid-column:1/-1;
+  font-size:clamp(56px,min(8.5vw,13svh),164px);
+  line-height:.94;
+  padding-bottom:clamp(14px,2svh,28px);
+  border-bottom:1px solid var(--line);
+}
+#work h3, .features .feature-copy h3 {
+  font-family:var(--display); font-weight:800;
+  text-transform:uppercase; letter-spacing:-.025em;
+}
+#work-title a { display:block }
+#work-title { font-size:min(7.3vw,11svh,136px); line-height:.93 }
+#work-title span { display:block }
+#work .credit { display:block; font-size:clamp(17px,min(1.5vw,2.5svh),28px); margin-top:1em }
+#work .credit p:first-child { color:#e7b967 }
+#work .credit p:last-child { width:auto; max-width:34ch; margin-top:.55em }
+#work .project-link { margin-top:clamp(16px,3svh,44px) }
+#work .film { min-width:0 }
+#work video { display:block }
+/* Keep the same frame when the remaining artwork is replaced by video. */
+@media (min-width:760px) {
+  #work, .features .feature {
+    min-height:min(88svh, calc(44vw + 110px));
+    padding-bottom:clamp(28px, 4svh, 60px);
+    --media-width:min(64.4%,138svh);
+    grid-template-columns:minmax(0,1fr) var(--media-width);
+    column-gap:3.5%;
+  }
+  .features .feature:nth-child(odd) { grid-template-columns:var(--media-width) minmax(0,1fr) }
+  #work-title, .features .feature-copy h3 { font-size:min(6.1vw,10svh,115px); line-height:.93 }
+  #work .credit, .features .feature-copy p { font-size:clamp(16px,min(1.35vw,2.4svh),24px); line-height:1.42; letter-spacing:-.018em }
+  .features .feature-copy .discipline { margin:1em 0 .55em }
+  .features .feature-copy a { margin-top:clamp(16px,3svh,44px) }
+  #work video, .features .art { aspect-ratio:16/9; object-fit:contain }
+  .features :is(.art-formproof,.art-claimcheck) img { width:80%; top:9% }
+}
+@media (max-width:759px) {
+  #work, .features .feature { padding-block:calc(var(--nav) + 8px) 18px }
+  #work { grid-template-columns:min(100%,460px); justify-content:center; row-gap:clamp(10px,1.8svh,20px) }
+  #work .portal-copy { display:contents }
+  #projects-heading { font-size:clamp(48px,13.2vw,78px); padding-bottom:12px }
+  #work-title { font-size:min(12vw,60px); text-wrap:balance }
+  #work-title span { display:inline }
+  #work .film { grid-row:3; justify-self:center }
+  #work .film, .features .feature .feature-visual { width:min(100%,max(200px,39svh)) }
+  #work .film { width:min(100%,max(200px,33svh)) }
+  .features .feature .art { aspect-ratio:4/5 }
+  .features .feature-copy h3 { font-size:min(12vw,60px) }
+  .features .feature-copy p { font-size:16px; line-height:1.42 }
+  #work .credit { margin:0; font-size:16px }
+  #work .credit p:last-child { margin-top:4px; max-width:none }
+  #work .project-link { margin:0 }
+  .features .feature {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+  .features .feature > * { width: min(100%, 460px); margin-inline: auto }
+  .features .feature-copy { padding-top: 0 }
+  .features .feature-copy .discipline { margin: 12px 0 6px }
+  .features .feature-copy a { margin-top: 10px }
+}
+
+
+/* Reserve the home link's space so the navigation never shifts. */
+body:has(#name) header:not(.past-name) .brand:not(:focus) {
+  opacity:0; visibility:hidden; pointer-events:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:has(#name) .brand { transition:opacity 180ms var(--ease), visibility 180ms }
+}
+
+@media (max-width:759px) {
+  #work { row-gap:clamp(8px,1.3svh,14px) }
+  #work .film { width:min(100%,max(212px,33svh)) }
+  .features .feature .feature-visual { width:min(100%,max(220px,36svh)) }
+  .features .feature { gap:14px }
+  .features .feature-copy .discipline { margin:8px 0 4px }
+}
+
+/* Use the strip's space for the fixed header at the Projects stop. */
+#expertise-strip { z-index:1 }
+#work {
+  margin-top:calc(-1 * var(--nav));
+  padding-top:calc(var(--nav) + clamp(20px, 2.1vw, 40px));
+  align-content:start;
+}

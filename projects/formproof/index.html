@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08080a">
+  <title>FormProof | Dexter Soriano</title>
+  <meta name="description" content="An accessibility tool that traces a browser finding to a likely source file, then checks the fix against the same page.">
+  <link rel="canonical" href="https://toxicityradius.github.io/projects/formproof/">
+  <meta property="og:title" content="FormProof | Dexter Soriano">
+  <meta property="og:description" content="An accessibility tool that traces a browser finding to a likely source file, then checks the fix against the same page.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://toxicityradius.github.io/projects/formproof/">
+  <meta property="og:image" content="https://toxicityradius.github.io/assets/formproof-share.jpg">
+  <meta property="og:image:alt" content="FormProof shows an invalid email address in a newsletter form.">
+  <meta name="twitter:image" content="https://toxicityradius.github.io/assets/formproof-share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="preload" href="/assets/barlowcondensed.woff2" as="font" type="font/woff2" crossorigin>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }</style>
+  <link rel="expect" href="#main" blocking="render">
+  <script>
+    // Attach before blocking CSS. Rapid Back can supersede an earlier snapshot.
+    let currentTransition, currentArt;
+    // The incoming animation can be cancelled before pagereveal is delivered.
+    function observeTransition(transition) {
+      if (!transition || transition === currentTransition) return;
+      currentTransition?.skipTransition();
+      currentArt?.style.removeProperty('view-transition-name');
+      currentArt = null;
+      currentTransition = transition;
+      const release = () => {
+        if (transition !== currentTransition) return;
+        currentArt?.style.removeProperty('view-transition-name');
+        currentArt = currentTransition = null;
+      };
+      transition.finished.then(release,release);
+      transition.ready.catch(error => {
+        if (!['AbortError','InvalidStateError'].includes(error.name)) throw error;
+      });
+    }
+    observeTransition(document.activeViewTransition);
+    for (const type of ['pageswap', 'pagereveal']) {
+      addEventListener(type, event => {
+        const transition = event.viewTransition;
+        if (!transition) return;
+        observeTransition(transition);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          transition.skipTransition();
+          return;
+        }
+        const other = type === 'pageswap' ? event.activation?.entry : window.navigation?.activation?.from;
+        if (!other?.url) return;
+        const alternate = new URL(other.url);
+        const shared = [...document.querySelectorAll('[data-shared]')].find(node =>
+          '/projects/' + node.dataset.shared + '/' === alternate.pathname)
+          || document.querySelector('.case-intro [data-shared]');
+        if (!shared) return;
+        const box = shared.getBoundingClientRect();
+        if (box.bottom <= 0 || box.top >= innerHeight) return;
+        currentArt = shared;
+        shared.style.viewTransitionName = 'project-art';
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/script.js"></script>
+  <script defer src="/frames.js"></script>
+</head>
+<body id="top" style="--tone:#80b8ff">
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <nav aria-label="Main">
+      <a class="brand" href="/">Dexter Soriano</a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="links">Menu<span></span></button>
+      <div class="nav-links" id="links">
+        <a href="/#work">Projects</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+        <a href="/Dexter_Soriano_Public.pdf" data-cv>Résumé</a>
+      </div>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <article class="case case-formproof">
+      <a class="back" href="/#formproof"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg> Back to projects</a>
+      <div class="case-intro">
+        <div class="case-copy">
+          <h1>FormProof</h1>
+          <p class="role">Developer Tooling Engineer</p>
+          <p>I built a TypeScript command-line tool that traces accessibility findings to likely source files and checks AI-assisted repairs.</p>
+        </div>
+        <figure>
+          <button class="play-short"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1 15 9 1 17Z"/></svg><span>Play walkthrough (0:40)</span></button>
+          <video data-shared="formproof" controls id="walkthrough" playsinline preload="none"
+          aria-label="FormProof walkthrough" poster="/assets/FormProof-Desktop-Poster.webp" data-mobile-poster="/assets/FormProof-Mobile-Poster.webp">
+          <source media="(max-width: 759px)" src="/assets/FormProof-Mobile-Walkthrough.mp4" type="video/mp4">
+          <source src="/assets/FormProof-Desktop-Walkthrough.mp4" type="video/mp4">
+        </video>
+        <p class="media-error" hidden>Video unavailable. <a href="/assets/FormProof-Desktop-Walkthrough.mp4">Open the MP4</a> or <a href="/assets/FormProof-Mobile-Walkthrough.mp4">try the portrait version</a>.</p>
+          <div class="media-actions">
+            <details class="transcript"><summary>Read transcript</summary>
+            <p>Where did this accessibility issue come from? FormProof starts with a browser scan and shows which field triggered the finding.</p><p>It uses clues from the rendered field to find the likely source file. The developer can inspect that file and review the proposed fix.</p><p>After approval, FormProof scans the same interaction again and runs the regression test. The finding is cleared, and the regression test passes for this interaction.</p></details>
+            <button type="button" hidden class="theater-toggle" aria-expanded="false" aria-controls="walkthrough">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H3v6m12-6h6v6M3 14v6h6m12-6v6h-6"/></svg>
+              <span>Expand</span>
+            </button>
+          </div>
+        </figure>
+      </div>
+      <div class="stack">
+        <p>TypeScript, Node.js, Playwright, axe-core, Codex CLI</p>
+        <div class="resources"><a class="text-link" href="https://github.com/ToxicityRadius/FormProof" target="_blank" rel="noopener">View source on GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></div>
+      </div>
+      <section class="story">
+        <h2>Where did the issue come from?</h2>
+        <div><p>A browser scan flagged an invalid ARIA attribute value on the email field. The report pointed to the input on the page, but which file needed to change? And would the form still show and clear validation errors after the repair?</p><p>I paired each finding with a screenshot and likely source locations. The developer reviews the evidence before approving an edit, then FormProof repeats the scan and runs a regression test.</p></div>
+      </section>
+      <section class="story">
+        <h2>My contribution</h2><p>I built the TypeScript command-line workflow that connects Playwright and axe-core to a source search, an approved Codex edit and a second browser scan. I also built the HTML report so a developer can compare screenshots, source candidates and test results in one place.</p>
+      </section>
+      <section class="demo exhibit">
+        <h2>One field, two scans</h2>
+        <div class="choice-bar" role="group" aria-label="Repair comparison">
+        <button aria-pressed="true" aria-controls="sample-0">Before repair</button>
+<button aria-pressed="false" aria-controls="sample-1">After repair</button>
+        </div>
+        <div class="exhibit-stage" data-active="0">
+
+
+          <div class="audit-code"><span>index.html &nbsp; / &nbsp; #email</span><code>aria-valid-attr-value</code><div class="audit-result" aria-hidden="true"><span>Failed</span><span>Passed</span></div></div>
+          <div aria-live="polite">
+          <div id="sample-0" ><h3>1 affected element</h3><p>The email field failed the aria-valid-attr-value check. FormProof traced #email to index.html with high confidence.</p></div>
+<div id="sample-1" hidden><h3>0 affected elements</h3><p>A second scan found no remaining violations in that state. The regression test also confirmed the form still displayed and cleared validation errors.</p></div>
+          </div>
+        </div>
+      </section>
+      <section class="system">
+        <h2>How it works</h2>
+        <div class="signal-flow" role="img" aria-label="Playwright and axe-core capture the page. Source mapping narrows the repair scope. After approval, Codex edits the source. A second scan and a behavior test determine the status in the report."><div class="signal-stage"><div><b>Browser scan</b><span>Playwright + axe</span></div><div><b>Source search</b><span>Element IDs</span></div></div><div class="signal-link"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g><path vector-effect="non-scaling-stroke" d="M0 25C55 25 36 50 90 50H100"/><path vector-effect="non-scaling-stroke" d="M0 75C55 75 36 50 90 50H100"/></g></svg><i style="--end:50%"></i></div>
+          <div class="signal-stage"><div><b>Approved edit</b><span>Codex CLI</span></div></div><div class="signal-link"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g><path vector-effect="non-scaling-stroke" d="M0 50C55 50 36 25 90 25H100"/><path vector-effect="non-scaling-stroke" d="M0 50C55 50 36 75 90 75H100"/></g></svg><i style="--end:25%"></i><i style="--end:75%"></i></div>
+          <div class="signal-stage"><div><b>New scan</b><span>Rule comparison</span></div><div><b>Regression test</b><span>Form behavior</span></div></div><div class="signal-link"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g><path vector-effect="non-scaling-stroke" d="M0 25C55 25 36 50 90 50H100"/><path vector-effect="non-scaling-stroke" d="M0 75C55 75 36 50 90 50H100"/></g></svg><i style="--end:50%"></i></div>
+          <div class="signal-stage"><div><b>HTML report</b><span>Repair decision</span></div></div></div>
+        <ol>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v14H2ZM8 21h8M12 18v3M2 8h20"/></svg>
+            <h3>Inspect</h3>
+            <p>Capture the rendered page, record axe-core findings and match element identifiers to source files.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l-5 6 5 6M17 6l5 6-5 6M14 3l-4 18"/></svg>
+            <h3>Approve</h3>
+            <p>Show the proposed repair scope and wait for explicit approval before Codex can edit the workspace.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L21 5M21 12v9H3V3h12"/></svg>
+            <h3>Verify</h3>
+            <p>Compare both scans, check the regression command and save the evidence in an HTML report.</p>
+          </li>
+        </ol>
+      </section>
+      <section class="story">
+        <h2>Engineering challenge</h2><p>A browser can point to an input by its ID, but the developer may need to edit a React component or a server template. I used identifiers from the rendered element to rank candidate files. The developer sees those candidates and the planned edit before granting approval.</p>
+      </section>
+      <section class="story decision">
+        <h2>Design decision</h2><p>I kept three possible outcomes. A fix passes only when the targeted findings disappear, no new axe rule fails and the regression test passes. A regression blocks the change. Incomplete evidence sends it back for human review.</p>
+      </section>
+      <section class="story results">
+        <h2>Results and lessons</h2><p>In a test form with a dynamic error message, a two-line repair cleared the targeted finding and passed the regression test without triggering a new axe rule. The result applies to that interaction. Broader accessibility still requires human testing.</p>
+      </section>
+      <a id="next-project" class="next-project" href="/projects/claimcheck/" style="--tone:#c6acff">
+        <div><span>Next project</span><strong>ClaimCheck <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></strong></div>
+        <div class="successor" aria-hidden="true"><div class="art" data-shared="claimcheck">
+            <img src="/assets/ClaimCheck-Desktop-Poster.webp" alt="" loading="lazy" decoding="async" width="1600" height="900">
+          </div></div>
+      </a>
+      <a class="back" href="/#formproof"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg> Back to projects</a>
+    </article>
+  </main>
+  <dialog id="cv-viewer" aria-label="Dexter Soriano CV">
+    <div class="cv-toolbar">
+      <h2 id="cv-title">Dexter Soriano <span> / CV</span></h2>
+      <a href="/Dexter_Soriano_Public.pdf" target="_blank" rel="noopener" aria-label="Open PDF in new tab">Open PDF <span aria-hidden="true">↗</span></a>
+      <a href="/Dexter_Soriano_Public.pdf" download class="cv-download" aria-label="Download PDF">Download<span> PDF</span></a>
+      <form method="dialog"><button aria-label="Close CV" autofocus>&times;</button></form>
+    </div>
+    <div class="cv-content"></div>
+    <section class="cv-reading" tabindex="0" aria-label="Résumé text" hidden><p><strong>DEXTER AIC SORIANO</strong><br>COMPUTER ENGINEERING<br>Technological Institute of the Philippines - Manila<br>Email Address: dexteraic001@gmail.com</p><h3>CAREER OBJECTIVE</h3><p>I am a Computer Engineering student with an interest in technology, problem-solving, and collaboration. I am seeking an internship where I can contribute to meaningful projects, help improve existing processes, and develop my professional skills through hands-on experience.</p><h3>DESIGN PROJECTS COMPLETED/ RESEARCHES</h3><p><strong>FormProof</strong><br>Created a TypeScript command-line tool that uses Playwright and axe-core to trace web accessibility issues to likely source files. Added human approval for AI-assisted repairs, automated rescans and regression tests.</p><p><strong>ClaimCheck</strong><br>Built a document-review app using React, TypeScript, Cloudflare APIs, and private Supabase storage. Implemented PDF, DOCX, and image text extraction, browser-based OCR, and source-passage retrieval, with review history, human notes, and PDF/JSON report exports.</p><p><strong>Student Advising Portal</strong><br>Co-developed a full-stack academic advising platform for students, advisers, program chairs and administrators using React, Express and PostgreSQL. Contributed to automated study plans, prerequisite checks, student records and course demand forecasting.</p><p><strong>Coin-Scan</strong><br>Developed a real-time Philippine coin detector using Python, YOLOv8 and OpenCV, piloted on 20-peso coins. Implemented browser-based inference with ONNX Runtime and a Python workflow for detecting coins from camera images.</p><p><strong>LikhAsin</strong><br>Co-designed an open-pan salt cooker that automatically feeds rice husks into the furnace and monitors its temperature.</p><h3>KNOWLEDGE, SKILLS AND ATTITUDE</h3><h4>Knowledge</h4><ul><li>Knowledge of student governance covers student representation and council operations.</li><li>Organizational knowledge includes event planning and committee coordination.</li><li>Community engagement knowledge covers outreach programs and volunteer activities.</li><li>Digital safety knowledge includes cybersecurity awareness and cybercrime prevention.</li></ul><h4>Skills</h4><ul><li>Programming languages include Python, TypeScript, JavaScript and SQL.</li><li>Web development skills include HTML, CSS, React, Node.js, Express.js and Django.</li><li>Data science and machine learning tools include pandas, NumPy, scikit-learn, PyTorch, YOLOv8, OpenCV and ONNX.</li><li>Database skills include relational database design, PostgreSQL and Supabase.</li><li>Development and testing tools include Git, GitHub Actions, Docker, Playwright, Jest and axe-core.</li><li>Embedded systems skills include programming ESP32 devices with Arduino.</li></ul><h4>Attitude</h4><ul><li>Constructive feedback guides continuous learning and improvement.</li><li>Accountability guides the completion of assigned tasks.</li><li>Professional conduct prioritizes confidentiality and responsible information handling.</li><li>Collaboration supports effective problem-solving and shared team goals.</li></ul><h3>LEADERSHIP ACTIVITIES</h3><h4>Campus Ambassador Head - Globe Digital Thumbprint Program</h4><div>Technological Institute of the Philippines - Manila (2025 - Present)</div><div>Serve as a resource speaker for cybersecurity and AI seminars and campaigns against cybercrime.</div><h4>President - Supreme Student Council, Technological Institute of the Philippines - Manila (April 2025 - May 2026)</h4><div>Represented the student body in institutional decisions and led university-wide student governance.</div><h4>Vice-Mayor - Computer Engineering Department Student Council</h4><div>Technological Institute of the Philippines - Manila (2024 - 2025)</div><div>Managed department-level student affairs and coordinated engineering events.</div><h4>Organizational Mentee - College of Engineering and Architecture Council (2023 - 2024)</h4><div>Supported the Organizational Committee in coordinating and carrying out council events.</div><h4>Vice Mayor Mentee - Computer Engineering Department Student Council</h4><div>Technological Institute of the Philippines - Manila (2023 - 2024)</div><div>Assisted the Vice Mayor with department-level student affairs and event coordination.</div><h3>SEMINARS AND TRAININGS ATTENDED</h3><p><strong>Robotics Technoshop 4.0</strong><br>Edustria High School by FEU and Technological Institute of the Philippines<br>November 23, 2025</p><p><strong>Leadership Convergence (LeadCon) 2025</strong><br>Technological Institute of the Philippines - Manila, Arlegui Campus<br>October 20, 2025</p><p><strong>Elective Seminar: Pathways to Your Future</strong><br>Technological Institute of the Philippines - Manila<br>November 29, 2024</p><p><strong>Leadership Convergence (LeadCon) 2024</strong><br>Camp Benjamin, Alfonso, Cavite<br>October 03, 2024</p><p><strong>9th Youth for Leadership Summit (Y4LS)</strong><br>The John Clements Hub, 14th Floor LKG Tower, 6801 Ayala Avenue, Makati City<br>October 20, 2023</p><h3>EXTRA AND CO-CURRICULAR ENGAGEMENT AND VOLUNTEER WORK</h3><p><strong>Community Engagement Services Council</strong><br>Member<br>June 01, 2024 - May 01, 2026</p><h3>OTHER SKILLS</h3><ul><li>Typing Speed: 130 words per minute</li><li>Social Media Management</li><li>Customer Service or Peer Support Experience</li><li>Quick Adaptation to New Software and Tasks</li><li>Communication in English and Filipino</li></ul></section>
+    <div class="cv-pager" role="group" aria-label="CV pages">
+      <button class="cv-mode" type="button">Read text</button>
+      <button type="button" data-page="-1" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <output aria-live="polite">Page 1 of 2</output>
+      <button type="button" data-page="1" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="cv-scale"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="zoom-plus" d="M10 7v6"/></svg><span>Zoom in</span></button>
+    </div>
+    <template id="cv-pages">
+      <div class="cv-pages" tabindex="0" role="region" aria-label="CV preview. Open the PDF for selectable text.">
+        <button class="cv-zoom" aria-label="Zoom CV pages" aria-pressed="false">
+          <img src="/public-page-1.webp" width="1428" height="1848" alt="CV page 1 of 2. Career objective, projects and skills.">
+          <img src="/public-page-2.webp" width="1428" height="1848" alt="CV page 2 of 2. Leadership, training, volunteer work and other skills.">
+        </button>
+      </div>
+    </template>
+  </dialog>
+</body>
+</html>
